@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KATA-KATAIN — Game Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  /* ===== NES / Super Mario Bros retro theme ===== */
+  :root{
+    --sky:#5c94fc; --skyDk:#3868c8;
+    --panel:#000000; --ink:#fcfcfc; --muted:#9cb8fc;
+    --brick:#c84c0c; --brickDk:#7c2808;
+    --gold:#fac000; --goldDk:#ac7c00; --goldInk:#000000;
+    --green:#00a800; --greenL:#58d854; --greenDk:#006800;
+    --red:#e42000; --redDk:#a01000; --white:#fcfcfc; --black:#000000;
+    --pix:'Press Start 2P', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;min-height:100%;}
+  body{
+    background:var(--sky);
+    color:var(--ink); font-family:var(--pix); font-size:11px; line-height:1.6;
+    image-rendering:pixelated;
+    display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:24px 16px 90px;
+    -webkit-tap-highlight-color:transparent; -webkit-font-smoothing:none;
+  }
+  /* ===== minimal animated scene: a few clouds + birds in the sky, scenery on the ground ===== */
+  .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
+  .scene{position:fixed;left:0;right:0;bottom:44px;height:170px;z-index:-1;pointer-events:none;overflow:hidden;}
+  @keyframes floatx{from{transform:translateX(-90px)}to{transform:translateX(calc(100vw + 90px))}}
+  @keyframes drift{from{background-position:0 0}to{background-position:520px 0}}
+
+  /* blocky clouds — only two, slow */
+  .cloud{position:absolute;left:0;width:46px;height:14px;background:#fff;opacity:.9;will-change:transform;}
+  .cloud::before{content:'';position:absolute;top:-8px;left:8px;width:18px;height:10px;background:#fff;}
+  .cloud::after{content:'';position:absolute;top:-13px;left:20px;width:14px;height:16px;background:#fff;}
+  .cloud.c1{top:11%;animation:floatx 85s linear infinite;}
+  .cloud.c2{top:24%;animation:floatx 120s linear infinite;animation-delay:-55s;}
+  /* tiny distant birds (gull silhouettes) */
+  .bird{position:absolute;left:0;width:18px;height:8px;will-change:transform;}
+  .bird::before,.bird::after{content:'';position:absolute;top:0;width:9px;height:9px;
+    border:3px solid rgba(20,20,55,.5);border-radius:50%;
+    border-color:rgba(20,20,55,.5) rgba(20,20,55,.5) transparent transparent;transform:rotate(-45deg);}
+  .bird::after{left:7px;}
+  .bird.b1{top:15%;animation:floatx 66s linear infinite;}
+  .bird.b2{top:8%;animation:floatx 52s linear infinite;animation-delay:-24s;}
+
+  /* hills */
+  .hill{position:absolute;bottom:0;width:170px;height:80px;background:#0f8a16;border-radius:85px 85px 0 0;}
+  /* bushes */
+  .bush{position:absolute;bottom:0;width:66px;height:24px;background:#1c8c20;box-shadow:inset -5px -4px 0 #0d6810,inset 5px 4px 0 #3cb43c;}
+  .bush::before{content:'';position:absolute;top:-12px;left:12px;width:22px;height:16px;background:#1c8c20;}
+  .bush::after{content:'';position:absolute;top:-16px;left:34px;width:16px;height:20px;background:#1c8c20;}
+  /* trees */
+  .tree{position:absolute;bottom:0;width:44px;height:78px;}
+  .tree::before{content:'';position:absolute;bottom:0;left:50%;margin-left:-7px;width:14px;height:30px;background:#8a3a14;box-shadow:inset -4px 0 0 #5c2410;}
+  .tree::after{content:'';position:absolute;bottom:24px;left:50%;margin-left:-22px;width:44px;height:44px;background:#1c8c20;
+    box-shadow:inset -5px -5px 0 #0d6810,inset 5px 5px 0 #3cb43c;}
+  /* castle — SMB-style gray silhouette with battlements, door + flag */
+  .castle{position:absolute;bottom:0;width:128px;height:104px;background:#808080;
+    box-shadow:inset -8px -8px 0 #5a5a5a,inset 8px 8px 0 #9c9c9c;}
+  .castle::before{content:'';position:absolute;top:-14px;left:0;right:0;height:14px;
+    background:repeating-linear-gradient(90deg,#808080 0 16px,transparent 16px 32px);}
+  .castle::after{content:'';position:absolute;bottom:0;left:50%;margin-left:-18px;width:36px;height:46px;background:#141414;border-radius:18px 18px 0 0;}
+  .castle .flag{position:absolute;top:-44px;left:50%;width:3px;height:30px;background:#141414;}
+  .castle .flag::after{content:'';position:absolute;top:0;left:3px;width:18px;height:12px;background:var(--red);}
+  body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:44px;z-index:-1;pointer-events:none;
+    border-top:4px solid var(--black);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 20px, rgba(0,0,0,.28) 20px 24px),
+      repeating-linear-gradient(90deg, var(--brickDk) 0 30px, var(--brick) 30px 34px);}
+  /* CRT scanline overlay */
+  html::after{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);}
+  /* margin:auto vertically centers when there's room, but stays scroll-safe (no clipping) on short screens */
+  .app{width:100%; max-width:520px; margin:auto;}
+
+  /* animated ? block — hit it for coins (NES-style) */
+  .qblock{width:46px;height:46px;margin:8px auto 2px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--pix);font-size:20px;color:#7c2808;background:var(--gold);border:4px solid var(--black);
+    box-shadow:inset -4px -4px 0 var(--goldDk),inset 4px 4px 0 #ffe87c;cursor:pointer;position:relative;
+    animation:qbob 1.4s steps(2) infinite;}
+  .qblock.hit{animation:qhit .28s steps(3);}
+  @keyframes qbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes qhit{0%{transform:translateY(0)}40%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+  .coinfx{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-family:var(--pix);font-size:9px;
+    color:var(--gold);text-shadow:1px 1px 0 var(--black);pointer-events:none;animation:coinfly .7s steps(6) forwards;}
+  @keyframes coinfly{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-36px)}}
+
+  /* NES title screen */
+  .titlescreen{position:fixed;inset:0;z-index:500;background:var(--sky);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    padding:24px;text-align:center;transition:opacity .25s steps(2);}
+  /* brick ground on the title screen (clouds/birds/scenery come from the .sky/.scene children) */
+  .titlescreen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:44px;pointer-events:none;z-index:0;
+    border-top:4px solid var(--black);
+    background:
+      repeating-linear-gradient(0deg,transparent 0 20px,rgba(0,0,0,.28) 20px 24px),
+      repeating-linear-gradient(90deg,var(--brickDk) 0 30px,var(--brick) 30px 34px);}
+  .ts-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:20px;}
+  .titlescreen.hide{opacity:0;pointer-events:none;}
+  .titlescreen .brandlogo{font-size:clamp(20px,7.2vw,36px);margin:0;}
+  .tsub{font-family:var(--pix);font-size:10px;line-height:1.8;color:var(--gold);text-shadow:2px 2px 0 var(--black);}
+  .ts-block{margin:4px 0;}
+  .pushstart{font-family:var(--pix);font-size:13px;color:var(--white);text-shadow:2px 2px 0 var(--black);
+    animation:blink 1.1s steps(1) infinite;}
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+  .tcredit{font-family:var(--pix);font-size:7px;line-height:1.8;color:#102a66;position:fixed;bottom:54px;left:0;right:0;text-align:center;}
+
+  /* NES dialog box: black panel, white pixel border, hard drop shadow */
+  .card{
+    background:var(--panel); color:var(--ink);
+    border:4px solid var(--white); padding:18px;
+    box-shadow:0 0 0 4px var(--black), 8px 8px 0 0 rgba(0,0,0,.35);
+  }
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+  .coins{display:inline-flex;align-items:center;gap:7px;font-family:var(--pix);font-size:11px;cursor:pointer;
+    color:var(--goldInk);background:var(--gold);border:3px solid var(--black);padding:7px 11px;
+    box-shadow:inset -3px -3px 0 var(--goldDk), inset 3px 3px 0 #ffe87c;}
+  .coins:active{transform:translateY(2px);}
+  .iconbtn{width:42px;height:42px;border:3px solid var(--black);background:var(--green);
+    color:var(--white);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset -3px -3px 0 var(--greenDk), inset 3px 3px 0 var(--greenL);}
+  .iconbtn:active{transform:translateY(2px);}
+
+  /* pixel logo: red SMB-style fill with hard black 3D step shadow */
+  .brandlogo{font-family:var(--pix);font-size:clamp(15px,5.4vw,26px);line-height:1.5;
+    text-align:center;margin:10px 0 6px;color:var(--red);
+    text-shadow:3px 0 var(--black),-3px 0 var(--black),0 3px var(--black),0 -3px var(--black),
+      4px 4px 0 var(--redDk), 6px 6px 0 var(--black);}
+  .tagline{text-align:center;color:var(--gold);font-size:8px;line-height:1.8;margin:2px 0 18px;}
+
+  h2{font-family:var(--pix);font-size:14px;margin:6px 0 14px;color:var(--gold);
+    text-shadow:2px 2px 0 var(--black);}
+
+  /* mode cards: pixel blocks with offset shadow */
+  .modes{display:flex;flex-direction:column;gap:14px;}
+  a.mode{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--ink);
+    background:#1c1c2e;border:4px solid var(--white);padding:13px;
+    box-shadow:4px 4px 0 0 var(--black);
+    transition:transform .07s, box-shadow .07s;}
+  a.mode:hover{background:#2a2a44;}
+  a.mode:active{transform:translate(4px,4px);box-shadow:0 0 0 0 var(--black);}
+  a.mode.soon{opacity:.5;}
+  .ic{flex:0 0 auto;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+    font-size:24px;border:3px solid var(--black);}
+  .ic.solo{background:var(--gold);box-shadow:inset -3px -3px 0 var(--goldDk),inset 3px 3px 0 #ffe87c;}
+  .ic.cup{background:var(--red);box-shadow:inset -3px -3px 0 var(--redDk),inset 3px 3px 0 #ff7c5c;}
+  .ic.daily{background:var(--green);box-shadow:inset -3px -3px 0 var(--greenDk),inset 3px 3px 0 var(--greenL);}
+  .mode .body{flex:1;min-width:0;}
+  .mode .title{font-family:var(--pix);font-size:11px;line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .mode .desc{color:var(--muted);font-size:8px;line-height:1.9;margin-top:7px;}
+  .pill{font-family:var(--pix);font-size:7px;letter-spacing:.5px;padding:4px 6px;border:2px solid var(--black);}
+  .pill.gold{background:var(--gold);color:var(--black);}
+  .pill.soft{background:var(--skyDk);color:var(--white);}
+  .chev{flex:0 0 auto;color:var(--gold);font-size:18px;font-family:var(--pix);}
+
+  .foot{text-align:center;color:var(--muted);font-size:8px;line-height:1.8;margin-top:18px;}
+
+  /* buttons: chunky NES press-buttons */
+  .btn{font-family:var(--pix);font-size:11px;line-height:1.5;letter-spacing:.5px;text-transform:uppercase;
+    color:var(--black);background:var(--gold);border:4px solid var(--black);padding:14px 12px;width:100%;
+    cursor:pointer;box-shadow:inset -4px -4px 0 var(--goldDk),inset 4px 4px 0 #ffe87c, 5px 5px 0 0 rgba(0,0,0,.4);}
+  .btn:active{transform:translate(3px,3px);box-shadow:inset -4px -4px 0 var(--goldDk),inset 4px 4px 0 #ffe87c;}
+  .btn.secondary{background:var(--green);color:var(--white);
+    box-shadow:inset -4px -4px 0 var(--greenDk),inset 4px 4px 0 var(--greenL), 5px 5px 0 0 rgba(0,0,0,.4);}
+  .btn.secondary:active{box-shadow:inset -4px -4px 0 var(--greenDk),inset 4px 4px 0 var(--greenL);}
+
+  /* settings modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;
+    opacity:0;pointer-events:none;transition:opacity .12s;}
+  .modal-backdrop.open{opacity:1;pointer-events:auto;}
+  .modal{width:100%;max-width:380px;background:var(--panel);color:var(--ink);
+    border:4px solid var(--white);padding:20px;box-shadow:0 0 0 4px var(--black), 8px 8px 0 0 rgba(0,0,0,.5);}
+  .modal h3{font-family:var(--pix);font-size:14px;margin:0 0 18px;color:var(--gold);
+    text-shadow:2px 2px 0 var(--black);display:flex;align-items:center;gap:8px;}
+  .setblock{background:#1c1c2e;border:3px solid var(--white);padding:6px 4px 10px;margin-bottom:14px;}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;}
+  .setrow .lbl{font-size:9px;line-height:1.6;display:flex;align-items:center;gap:9px;}
+  .volrow{display:flex;align-items:center;gap:10px;padding:2px 12px 6px;transition:opacity .12s;}
+  .volrow.off{opacity:.3;pointer-events:none;}
+  .volrow .vi{font-size:11px;}
+  input.vol{-webkit-appearance:none;appearance:none;flex:1;height:14px;margin:0;border:3px solid var(--black);
+    background:linear-gradient(90deg,var(--gold) 0 var(--pct,60%),#202038 var(--pct,60%) 100%);
+    outline:none;cursor:pointer;image-rendering:pixelated;}
+  input.vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:20px;border:3px solid var(--black);
+    background:var(--white);cursor:pointer;}
+  input.vol::-moz-range-thumb{width:16px;height:20px;border:3px solid var(--black);background:var(--white);cursor:pointer;border-radius:0;}
+  /* toggle as a pixel switch */
+  .toggle{width:54px;height:28px;border:3px solid var(--black);cursor:pointer;
+    background:#202038;position:relative;flex:0 0 auto;}
+  .toggle::after{content:'';position:absolute;top:1px;left:1px;width:20px;height:20px;
+    background:var(--white);transition:left .1s;}
+  .toggle.on{background:var(--green);}
+  .toggle.on::after{left:29px;}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%) translateY(10px);
+    background:var(--black);border:3px solid var(--white);color:var(--ink);
+    font-family:var(--pix);font-size:9px;line-height:1.6;padding:12px 16px;z-index:120;max-width:90%;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .15s, transform .15s;box-shadow:4px 4px 0 0 rgba(0,0,0,.5);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  @keyframes coinpop{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+  .coins.pop{animation:coinpop .3s steps(3);}
+
+  /* responsive: tighten things on small phones */
+  @media (max-width:400px){
+    body{padding-left:10px;padding-right:10px;}
+    .card{padding:14px;}
+    h2{font-size:12px;}
+    .mode .title{font-size:10px;}
+    .ic{width:46px;height:46px;font-size:20px;}
+  }
+</style>
+</head>
+<body>
+<!-- decorative scene (behind everything) -->
+<div class="sky" aria-hidden="true">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="bird b1"></div>
+  <div class="bird b2"></div>
+</div>
+<div class="scene" aria-hidden="true">
+  <div class="hill" style="left:-3%"></div>
+  <div class="tree" style="left:6%"></div>
+  <div class="bush" style="left:14%"></div>
+  <div class="castle" style="left:20%"><i class="flag"></i></div>
+  <div class="tree" style="right:6%"></div>
+  <div class="tree" style="right:14%"></div>
+  <div class="bush" style="right:22%"></div>
+  <div class="hill" style="right:-3%"></div>
+</div>
+<!-- NES title screen (dismiss to enter the hub) -->
+<div class="titlescreen" id="titlescreen" onclick="startGame()">
+  <div class="sky" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+    <div class="bird b1"></div><div class="bird b2"></div>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <div class="hill" style="left:-3%"></div>
+    <div class="tree" style="left:6%"></div>
+    <div class="bush" style="left:14%"></div>
+    <div class="castle" style="left:20%"><i class="flag"></i></div>
+    <div class="tree" style="right:6%"></div>
+    <div class="tree" style="right:14%"></div>
+    <div class="bush" style="right:22%"></div>
+    <div class="hill" style="right:-3%"></div>
+  </div>
+  <div class="ts-content">
+    <div class="brandlogo">KATA-KATAIN</div>
+    <div class="tsub">Mind Twist Game</div>
+    <div class="qblock ts-block">?</div>
+    <div class="pushstart">PUSH START</div>
+    <div class="tcredit">© 2026 INADIGITAL · prototipe</div>
+  </div>
+</div>
+<div class="app">
+  <div class="card">
+    <div class="topbar">
+      <span class="coins" id="coins" onclick="tapCoins()">🪙 1.250</span>
+      <button class="iconbtn" id="gear" title="Pengaturan" onclick="openSettings()">⚙️</button>
+    </div>
+
+    <div class="brandlogo">KATA-KATAIN</div>
+    <p class="tagline">Mind Twist Game · tebak kata, lawan waktu</p>
+    <div class="qblock" id="qblock" onclick="hitBlock()" title="Pukul untuk koin!">?</div>
+
+    <h2>Game Zone</h2>
+    <div class="modes">
+
+      <a class="mode" href="solo-arcade.html">
+        <div class="ic solo">🧩</div>
+        <div class="body">
+          <div class="title">Solo Arcade <span class="pill gold">Populer</span></div>
+          <div class="desc">Main sendiri · 20 soal, level naik, makin cepat makin tinggi skornya.</div>
+        </div>
+        <div class="chev">›</div>
+      </a>
+
+      <a class="mode" href="cup-mode.html">
+        <div class="ic cup">🏆</div>
+        <div class="body">
+          <div class="title">Cup / Tournament</div>
+          <div class="desc">2–4 tim · giliran bergantian, babak gugur sampai perebutan juara.</div>
+        </div>
+        <div class="chev">›</div>
+      </a>
+
+      <a class="mode soon" href="#" aria-disabled="true">
+        <div class="ic daily">📅</div>
+        <div class="body">
+          <div class="title">Daily Challenge <span class="pill soft">Segera</span></div>
+          <div class="desc">Satu papan harian untuk semua pemain · bersaing di papan peringkat.</div>
+        </div>
+        <div class="chev">›</div>
+      </a>
+
+    </div>
+
+    <div class="foot">Pilih mode untuk mulai bermain · prototipe</div>
+  </div>
+</div>
+
+<!-- settings modal -->
+<div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h3>⚙️ Pengaturan</h3>
+    <div class="setblock">
+      <div class="setrow">
+        <span class="lbl">🎵 Musik latar</span>
+        <button class="toggle" id="tgMusic" onclick="toggleMusic()"></button>
+      </div>
+      <div class="volrow" id="volMusicRow">
+        <span class="vi">🔈</span>
+        <input type="range" class="vol" id="volMusic" min="0" max="100" step="1" oninput="setMusicVol(this.value)" aria-label="Volume musik">
+        <span class="vi">🔊</span>
+      </div>
+    </div>
+    <div class="setblock">
+      <div class="setrow">
+        <span class="lbl">🔊 Efek suara</span>
+        <button class="toggle" id="tgSfx" onclick="toggleSfx()"></button>
+      </div>
+      <div class="volrow" id="volSfxRow">
+        <span class="vi">🔈</span>
+        <input type="range" class="vol" id="volSfx" min="0" max="100" step="1" oninput="setSfxVol(this.value)" aria-label="Volume efek suara">
+        <span class="vi">🔊</span>
+      </div>
+    </div>
+    <button class="btn" onclick="closeSettings()">Selesai</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   KATA-KATAIN — Game Zone hub. Shares the audio engine + settings prefs with
+   the Solo/Cup prototypes via localStorage (keys kk_music / kk_sfx).
+============================================================================ */
+
+// ---- Shared prefs --------------------------------------------------------
+const prefs = {
+  get music(){ return localStorage.getItem('kk_music') !== 'off'; },   // default ON
+  set music(v){ localStorage.setItem('kk_music', v ? 'on' : 'off'); },
+  get sfx(){ return localStorage.getItem('kk_sfx') !== 'off'; },        // default ON
+  set sfx(v){ localStorage.setItem('kk_sfx', v ? 'on' : 'off'); },
+  // volumes 0..1 (default music .6, sfx .8); shared with the game prototypes
+  get musicVol(){ const v=localStorage.getItem('kk_music_vol'); return v==null?0.6:parseFloat(v); },
+  set musicVol(v){ localStorage.setItem('kk_music_vol', v); },
+  get sfxVol(){ const v=localStorage.getItem('kk_sfx_vol'); return v==null?0.8:parseFloat(v); },
+  set sfxVol(v){ localStorage.setItem('kk_sfx_vol', v); },
+};
+const MUSIC_GAIN = 0.18;   // bgm gain at full music volume
+
+// ---- SFX (Web Audio, gated by prefs.sfx) ---------------------------------
+let actx;
+function beep(f,d,t='sine',v=0.2){
+  if(!prefs.sfx) return;
+  try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;
+    o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(Math.max(0.0001,v*prefs.sfxVol),actx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+d);
+    o.start();o.stop(actx.currentTime+d);}catch(e){}
+}
+const sfx={
+  click(){ beep(523,0.05,'triangle',0.08); },
+  open(){ beep(440,0.05,'sine',0.07); setTimeout(()=>beep(660,0.07,'sine',0.06),60); },
+  // iconic Mario coin: B5 -> E6 on square waves
+  coin(){ beep(987.77,0.07,'square',0.09); setTimeout(()=>beep(1318.51,0.13,'square',0.08),70); },
+};
+
+// ---- Procedural background music (same loop as the prototypes) -----------
+const NOTE={
+  C2:65.41,D2:73.42,E2:82.41,F2:87.31,G2:98.00,A2:110.00,B2:123.47,
+  C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+  C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+  C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00};
+// Original upbeat 8-bit loop — 32 steps over a bright I–V–vi–IV (C–G–Am–F).
+const BASS=['C2','C3','G2','C3','C2','C3','G2','C3', 'G2','G3','D3','G3','G2','G3','D3','G3',
+            'A2','A3','E3','A3','A2','A3','E3','A3', 'F2','F3','C3','F3','F2','F3','C3','F3'];
+const LEAD=['C5','','E5','C5','G4','','A4','G4', 'B4','','D5','B4','G4','','A4','B4',
+            'C5','','E5','C5','A4','','G4','A4', 'A4','','C5','A4','F4','','G4','E4'];
+const CHORDS=[['C4','E4','G4'],['G3','B3','D4'],['A3','C4','E4'],['F3','A3','C4']];
+let bgm={on:false,timer:null,nextTime:0,step:0,gain:null};
+function bgmStart(){
+  if(!prefs.music) return;
+  try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  if(actx.resume) actx.resume();
+  if(!bgm.gain){ bgm.gain=actx.createGain(); bgm.gain.connect(actx.destination); }
+  bgm.gain.gain.value=prefs.musicVol*MUSIC_GAIN;
+  if(bgm.on) return;
+  bgm.on=true; bgm.step=0; bgm.nextTime=actx.currentTime+0.06;
+  bgm.timer=setInterval(bgmTick,25);
+}
+function bgmStop(){ bgm.on=false; clearInterval(bgm.timer); if(bgm.gain) bgm.gain.gain.value=0; }
+function bgmTick(){
+  if(!bgm.on||!actx) return;
+  const stepDur=(60/144)/2;   // upbeat hub tempo
+  while(bgm.nextTime<actx.currentTime+0.12){ bgmStep(bgm.step%32,bgm.nextTime,stepDur); bgm.step++; bgm.nextTime+=stepDur; }
+}
+function bgmStep(i,t,dur){
+  if(BASS[i]) bgmVoice(NOTE[BASS[i]], t, dur*0.95, 'triangle', 0.15);   // driving octave bass
+  const hi=LEAD[i]; if(hi) bgmVoice(NOTE[hi], t, dur*0.92, 'square', 0.08);   // square lead hook
+  const chord=CHORDS[Math.floor(i/8)%4];
+  bgmVoice(NOTE[chord[i%3]], t, dur*0.45, 'square', 0.03);             // chord arpeggio shimmer
+  if(i%4===0) bgmVoice((NOTE[BASS[i]]||65)/2, t, 0.05, 'square', 0.06);  // kick on downbeats
+}
+function bgmVoice(freq,t,dur,type,vol){
+  if(!freq||!actx) return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;o.connect(g);g.connect(bgm.gain);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t);o.stop(t+dur+0.03);
+}
+
+// ---- Settings UI ---------------------------------------------------------
+function fillSlider(el){ el.style.setProperty('--pct', el.value+'%'); }
+function syncToggles(){
+  const m=prefs.music, s=prefs.sfx;
+  document.getElementById('tgMusic').classList.toggle('on', m);
+  document.getElementById('tgSfx').classList.toggle('on', s);
+  const vm=document.getElementById('volMusic'), vs=document.getElementById('volSfx');
+  vm.value=Math.round(prefs.musicVol*100); fillSlider(vm);
+  vs.value=Math.round(prefs.sfxVol*100); fillSlider(vs);
+  document.getElementById('volMusicRow').classList.toggle('off', !m);
+  document.getElementById('volSfxRow').classList.toggle('off', !s);
+}
+function setMusicVol(val){
+  prefs.musicVol = (val/100).toFixed(2);
+  if(bgm.gain && bgm.on) bgm.gain.gain.value = prefs.musicVol*MUSIC_GAIN;
+  fillSlider(document.getElementById('volMusic'));
+}
+let sfxPreviewTimer=null;
+function setSfxVol(val){
+  prefs.sfxVol = (val/100).toFixed(2);
+  fillSlider(document.getElementById('volSfx'));
+  clearTimeout(sfxPreviewTimer); sfxPreviewTimer=setTimeout(()=>sfx.click(), 90);   // preview at new level
+}
+function openSettings(){ sfx.open(); document.getElementById('gear').animate(
+  [{transform:'rotate(0)'},{transform:'rotate(120deg)'}],{duration:300});
+  syncToggles(); document.getElementById('settingsModal').classList.add('open'); }
+function closeSettings(){ sfx.click(); document.getElementById('settingsModal').classList.remove('open'); }
+function toggleMusic(){
+  prefs.music = !prefs.music;
+  if(prefs.music) bgmStart(); else bgmStop();
+  syncToggles();
+}
+function toggleSfx(){
+  prefs.sfx = !prefs.sfx;
+  syncToggles();
+  if(prefs.sfx) sfx.click();   // little confirmation blip when turning ON
+}
+
+// ---- Coins + toast -------------------------------------------------------
+let toastTimer=null;
+function showToast(msg){
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),1800);
+}
+let coinCount = parseInt(localStorage.getItem('kk_coins')||'1250',10);
+function saveCoins(){ localStorage.setItem('kk_coins', coinCount); }
+function renderCoins(){ document.getElementById('coins').textContent='🪙 '+coinCount.toLocaleString('id-ID'); }
+function popCoins(){ const c=document.getElementById('coins'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+function tapCoins(){ sfx.coin(); popCoins(); showToast('🪙 Toko & hadiah hadir di versi penuh'); }
+// hit the ? block for coins, Mario-style (persisted across sessions)
+function hitBlock(){
+  const b=document.getElementById('qblock');
+  b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+  sfx.coin();
+  coinCount+=50; saveCoins(); renderCoins(); popCoins();
+  const fx=document.createElement('div'); fx.className='coinfx'; fx.textContent='+50';
+  b.appendChild(fx); setTimeout(()=>fx.remove(),700);
+}
+// title screen → hub
+function startGame(){
+  const ts=document.getElementById('titlescreen');
+  if(!ts || ts.classList.contains('hide')) return;
+  sfx.coin(); bgmStart();
+  sessionStorage.setItem('kk_title','1');   // only show the title once per session
+  ts.classList.add('hide');
+  setTimeout(()=>{ ts.style.display='none'; }, 320);
+}
+
+// ---- Nav: play a click on press, then follow the link --------------------
+document.querySelectorAll('a.mode:not(.soon)').forEach(a=>{
+  a.addEventListener('pointerdown', ()=>sfx.click());   // fires before navigation
+});
+document.querySelector('a.mode.soon').addEventListener('click', e=>{
+  e.preventDefault(); sfx.click(); showToast('📅 Daily Challenge segera hadir');
+});
+
+// ---- Unlock audio + start music on the first user gesture (autoplay policy) ---
+function unlockAudio(){ try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }
+function firstGesture(){
+  unlockAudio();   // resume the context even if music is toggled off (so SFX still play)
+  bgmStart();
+  window.removeEventListener('pointerdown', firstGesture);
+  window.removeEventListener('keydown', firstGesture);
+  window.removeEventListener('touchstart', firstGesture);
+}
+window.addEventListener('pointerdown', firstGesture);
+window.addEventListener('keydown', firstGesture);
+window.addEventListener('touchstart', firstGesture);
+// any key also dismisses the title screen
+window.addEventListener('keydown', startGame);
+
+// skip the title screen if it was already shown this session (e.g. returning from a game)
+if(sessionStorage.getItem('kk_title')==='1'){
+  const ts=document.getElementById('titlescreen'); ts.classList.add('hide'); ts.style.display='none';
+}
+renderCoins();
+syncToggles();
+</script>
+</body>
+</html>

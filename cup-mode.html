@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KATA-KATAIN — Cup / Tournament (Prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  /* ===== NES / Super Mario Bros retro theme ===== */
+  :root{
+    --sky:#5c94fc; --skyDk:#3868c8;
+    --panel:#000000; --ink:#fcfcfc; --muted:#9cb8fc;
+    --brick:#c84c0c; --brickDk:#7c2808;
+    --gold:#fac000; --goldDk:#ac7c00; --goldInk:#000000;
+    --green:#00a800; --greenL:#58d854; --greenDk:#006800;
+    --red:#e42000; --redDk:#a01000; --white:#fcfcfc; --black:#000000;
+    --pix:'Press Start 2P', monospace;
+    --tA:#e42000; --tB:#00a800; --tC:#3cbcfc; --tD:#fac000;   /* NES-distinct team colors */
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;min-height:100%;}
+  body{
+    background:var(--sky);
+    color:var(--ink); font-family:var(--pix); font-size:11px; line-height:1.6;
+    image-rendering:pixelated; -webkit-font-smoothing:none;
+    display:flex; align-items:flex-start; justify-content:center; padding:18px 16px 70px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body::before{content:'';position:fixed;inset:0 0 auto 0;height:170px;z-index:-1;pointer-events:none;opacity:.9;
+    background-repeat:repeat-x;background-size:480px 170px;animation:drift 26s linear infinite;
+    background-image:
+      radial-gradient(circle at 60px 58px, #fff 0 16px, transparent 17px),
+      radial-gradient(circle at 88px 58px, #fff 0 24px, transparent 25px),
+      radial-gradient(circle at 116px 58px, #fff 0 16px, transparent 17px),
+      radial-gradient(circle at 330px 36px, #fff 0 13px, transparent 14px),
+      radial-gradient(circle at 356px 36px, #fff 0 19px, transparent 20px),
+      radial-gradient(circle at 384px 36px, #fff 0 13px, transparent 14px);}
+  @keyframes drift{from{background-position:0 0}to{background-position:480px 0}}
+  body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:44px;z-index:-1;pointer-events:none;
+    border-top:4px solid var(--black);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 20px, rgba(0,0,0,.28) 20px 24px),
+      repeating-linear-gradient(90deg, var(--brickDk) 0 30px, var(--brick) 30px 34px);}
+  /* CRT scanline overlay */
+  html::after{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);}
+  .app{width:100%; max-width:680px; }
+  .card{
+    background:var(--panel); color:var(--ink);
+    border:4px solid var(--white); padding:18px;
+    box-shadow:0 0 0 4px var(--black), 8px 8px 0 0 rgba(0,0,0,.35);
+  }
+  h1{font-family:var(--pix);font-size:16px;line-height:1.5;margin:0 0 6px;color:var(--gold);
+    text-shadow:2px 2px 0 var(--black);}
+  h2{font-family:var(--pix);font-size:12px;line-height:1.5;margin:18px 0 10px;color:var(--gold);
+    text-shadow:2px 2px 0 var(--black);}
+  /* pixel logo: red SMB-style fill with hard black 3D step shadow */
+  .brandlogo{font-family:var(--pix);font-size:clamp(15px,5.4vw,26px);line-height:1.5;
+    text-align:center;margin:10px 0 6px;color:var(--red);
+    text-shadow:3px 0 var(--black),-3px 0 var(--black),0 3px var(--black),0 -3px var(--black),
+      4px 4px 0 var(--redDk), 6px 6px 0 var(--black);}
+  .sub{color:var(--muted);font-size:8px;line-height:1.9;margin:0 0 16px;}
+  .badge{display:inline-block;background:var(--gold);color:var(--goldInk);font-family:var(--pix);
+    border:2px solid var(--black);padding:5px 7px;font-size:7px;margin:0 5px 5px 0;}
+
+  .btn{font-family:var(--pix);font-size:11px;line-height:1.5;letter-spacing:.5px;text-transform:uppercase;
+    color:var(--black);background:var(--gold);border:4px solid var(--black);padding:14px 12px;width:100%;cursor:pointer;
+    box-shadow:inset -4px -4px 0 var(--goldDk),inset 4px 4px 0 #ffe87c, 5px 5px 0 0 rgba(0,0,0,.4);
+    transition:transform .07s;}
+  .btn:active{transform:translate(3px,3px);box-shadow:inset -4px -4px 0 var(--goldDk),inset 4px 4px 0 #ffe87c;}
+  .btn.secondary{background:var(--green);color:var(--white);
+    box-shadow:inset -4px -4px 0 var(--greenDk),inset 4px 4px 0 var(--greenL), 5px 5px 0 0 rgba(0,0,0,.4);}
+  .btn.secondary:active{box-shadow:inset -4px -4px 0 var(--greenDk),inset 4px 4px 0 var(--greenL);}
+  .btn.small{width:auto;padding:10px 12px;font-size:9px;box-shadow:inset -3px -3px 0 var(--goldDk),inset 3px 3px 0 #ffe87c, 4px 4px 0 0 rgba(0,0,0,.4);}
+  .btn.small:active{transform:translate(2px,2px);box-shadow:inset -3px -3px 0 var(--goldDk),inset 3px 3px 0 #ffe87c;}
+  .btn.small.secondary{box-shadow:inset -3px -3px 0 var(--greenDk),inset 3px 3px 0 var(--greenL), 4px 4px 0 0 rgba(0,0,0,.4);}
+  .row{display:flex;gap:10px;}
+
+  input,select{background:#202038;color:var(--ink);border:4px solid var(--black);font-family:var(--pix);
+    box-shadow:inset 3px 3px 0 #3a3a5c;padding:11px;font-size:9px;line-height:1.5;width:100%;}
+  label.f{display:block;color:var(--gold);font-size:8px;line-height:1.8;margin:16px 0 8px;}
+  /* theme thumbnails + segmented selectors (sama seperti Solo) — 5 dalam satu baris */
+  .themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px;}
+  .theme-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;cursor:pointer;
+    background:#1c1c2e;border:3px solid var(--black);color:var(--white);
+    box-shadow:inset -2px -2px 0 #12121f,inset 2px 2px 0 #3a3a5c;transition:transform .07s;}
+  .theme-tile .tic{font-size:22px;line-height:1;image-rendering:auto;}
+  .theme-tile .tnm{font-family:var(--pix);font-size:6px;line-height:1.5;text-align:center;word-break:break-word;}
+  .theme-tile.sel{background:var(--gold);color:var(--black);
+    box-shadow:inset -3px -3px 0 var(--goldDk),inset 3px 3px 0 #ffe87c;}
+  .theme-tile:active{transform:translateY(2px);}
+  .seg{display:flex;gap:8px;}
+  .segbtn{flex:1;font-family:var(--pix);font-size:8px;line-height:1.5;color:var(--white);cursor:pointer;
+    background:#1c1c2e;border:3px solid var(--black);padding:11px 4px;
+    box-shadow:inset -3px -3px 0 #12121f,inset 3px 3px 0 #3a3a5c;transition:transform .07s;}
+  .segbtn.sel{background:var(--gold);color:var(--black);box-shadow:inset -3px -3px 0 var(--goldDk),inset 3px 3px 0 #ffe87c;}
+  .segbtn:active{transform:translateY(2px);}
+
+  /* team setup */
+  .team-edit{border:3px solid var(--white);padding:13px;margin-bottom:12px;background:#1c1c2e;}
+  .team-edit .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .dot{width:16px;height:16px;border:2px solid var(--black);flex:0 0 auto;}
+  .members{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .chip{background:var(--skyDk);border:2px solid var(--black);padding:6px 8px;font-size:8px;line-height:1.5;
+    display:flex;align-items:center;gap:7px;}
+  .chip b{cursor:pointer;color:var(--gold);}
+
+  /* bracket */
+  .bracket{display:flex;flex-direction:column;gap:10px;}
+  .match{display:flex;align-items:stretch;gap:8px;background:#1c1c2e;border:3px solid var(--white);padding:10px;}
+  .match .meta{flex:0 0 78px;color:var(--gold);font-size:7px;line-height:1.6;display:flex;align-items:center;}
+  .match .teams{flex:1;display:flex;flex-direction:column;gap:6px;}
+  .mt{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#202038;border:2px solid var(--black);font-size:8px;line-height:1.5;}
+  .mt.win{border-color:var(--greenL);background:#13351a;}
+  .mt .nm{display:flex;align-items:center;gap:8px;}
+  .match .go{flex:0 0 auto;display:flex;align-items:center;}
+  .tbd{color:var(--muted);}
+
+  /* gameplay */
+  .scorebar{display:flex;gap:10px;margin-bottom:12px;}
+  .teamscore{flex:1;padding:10px;background:#1c1c2e;border:3px solid var(--black);}
+  .teamscore.active{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold);}
+  .teamscore .nm{font-size:8px;line-height:1.6;display:flex;align-items:center;gap:6px;}
+  .teamscore .sc{font-family:var(--pix);font-size:18px;margin-top:6px;color:var(--gold);}
+  .turnbar{text-align:center;background:#1c1c2e;border:3px solid var(--white);
+    padding:11px;margin-bottom:12px;font-size:8px;line-height:1.7;}
+  .turnbar b{color:var(--gold);}
+
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;}
+  .hud .stat{font-size:8px;line-height:1.6;color:var(--muted);}
+  .ring{position:relative;width:64px;height:64px;flex:0 0 auto;}
+  .ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--pix);font-size:18px;color:var(--white);}
+  .clue{font-size:11px;line-height:1.9;margin:8px 0;min-height:46px;color:var(--white);}
+  .boxes{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:16px 0;}
+  .lbox{width:40px;height:48px;background:var(--gold);color:var(--black);display:flex;align-items:center;
+    justify-content:center;font-family:var(--pix);font-size:17px;border:4px solid var(--black);
+    box-shadow:inset -3px -3px 0 var(--goldDk), inset 3px 3px 0 #ffe87c;transition:transform .08s;}
+  .lbox.revealed{background:var(--brick);color:var(--white);box-shadow:inset -3px -3px 0 var(--brickDk),inset 3px 3px 0 #f08030;}
+  .lbox.active{border-color:var(--white);box-shadow:inset -3px -3px 0 var(--goldDk),inset 3px 3px 0 #ffe87c,0 0 0 3px var(--white);}
+  .lbox.correct{background:var(--green);color:var(--white);box-shadow:inset -3px -3px 0 var(--greenDk),inset 3px 3px 0 var(--greenL);}
+  .lbox.wrong{background:var(--red);color:var(--white);box-shadow:inset -3px -3px 0 var(--redDk),inset 3px 3px 0 #ff7c5c;}
+  .timerbar{height:16px;background:#202038;border:4px solid var(--black);overflow:hidden;margin:6px 0 14px;}
+  .timerbar > i{display:block;height:100%;background:var(--greenL);width:100%;transform-origin:left;}
+  .toast{text-align:center;height:22px;margin-top:8px;font-size:11px;line-height:1.6;}
+  .toast.good{color:var(--greenL);} .toast.bad{color:var(--red);}
+  input.hidden-input{position:absolute;opacity:0;height:0;width:0;}
+  .hint{color:var(--muted);font-size:8px;line-height:1.9;text-align:center;margin-top:14px;}
+
+  .standings .pos{display:flex;justify-content:space-between;padding:11px 12px;
+    background:#1c1c2e;border:3px solid var(--white);margin-bottom:8px;align-items:center;font-size:8px;line-height:1.6;}
+  .standings .pos .rank{font-family:var(--pix);font-size:16px;width:34px;color:var(--gold);}
+  .shake{animation:shake .3s steps(3);}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .big-emoji{font-size:40px;text-align:center;margin:6px 0;image-rendering:auto;}
+  .musicbtn{position:fixed;top:14px;right:14px;z-index:50;border:3px solid var(--black);
+    background:var(--green);color:var(--white);width:46px;height:46px;
+    font-size:16px;cursor:pointer;box-shadow:inset -3px -3px 0 var(--greenDk),inset 3px 3px 0 var(--greenL);}
+  .musicbtn:active{transform:translateY(2px);}
+
+  /* responsive: tighten on small phones */
+  @media (max-width:400px){
+    body{padding-left:10px;padding-right:10px;}
+    .card{padding:14px;}
+    .theme-tile{padding:7px 1px;} .theme-tile .tic{font-size:18px;} .theme-tile .tnm{font-size:5.5px;}
+    .lbox{width:34px;height:42px;font-size:15px;}
+    .segbtn{font-size:7px;padding:10px 2px;}
+    .match{flex-wrap:wrap;} .match .meta{flex-basis:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="app"><div class="card" id="card"></div></div>
+<button id="musicBtn" class="musicbtn" onclick="toggleMusic()" title="Musik latar (on/off)">🔊</button>
+<input class="hidden-input" id="hiddenInput" autocomplete="off" autocapitalize="characters" />
+
+<script>
+/* ============================================================================
+   Word Puzzle — Cup / Tournament prototype (host-run, single screen).
+   Implements PRD v2 §3.3: 2-4 teams, round-robin turns within each team,
+   bracket (4→SF+Final+3rd; 2→Final; 3→round-robin), team score = sum of
+   members' scores (§4). Scoring/reveal mirror Solo. See ARCHITECTURE.md §9
+   for what a single-screen prototype simplifies vs. the networked design.
+============================================================================ */
+
+// ---- Content (per tema, sama seperti Solo Arcade) ------------------------
+const THEMES = {
+  "Makanan": [
+    {clue:"Olahan kedelai berwarna putih dan lembut", answer:"TAHU", difficulty:1},
+    {clue:"Daging ditusuk lidi lalu dibakar, disajikan dengan bumbu kacang", answer:"SATE", difficulty:1},
+    {clue:"Bola daging yang disajikan dalam kuah", answer:"BAKSO", difficulty:2},
+    {clue:"Sup berkuah kuning dengan suwiran ayam", answer:"SOTO", difficulty:2},
+    {clue:"Olahan kedelai yang difermentasi", answer:"TEMPE", difficulty:2},
+    {clue:"Buah-buahan dengan bumbu pedas manis", answer:"RUJAK", difficulty:2},
+    {clue:"Daging sapi dimasak santan lama, khas Padang", answer:"RENDANG", difficulty:3},
+    {clue:"Makanan khas Palembang dari ikan dan sagu", answer:"PEMPEK", difficulty:3},
+    {clue:"Kue bulat hijau berisi gula merah cair", answer:"KLEPON", difficulty:3},
+    {clue:"Sayuran rebus disiram saus kacang", answer:"GADOGADO", difficulty:3},
+    {clue:"Sup daging berkuah hitam dari kluwek, khas Jawa Timur", answer:"RAWON", difficulty:4},
+    {clue:"Nasi yang digoreng dengan bumbu", answer:"NASIGORENG", difficulty:4},
+  ],
+  "Tokoh": [
+    {clue:"Presiden pertama Republik Indonesia", answer:"SOEKARNO", difficulty:2},
+    {clue:"Wakil presiden pertama, Bapak Koperasi Indonesia", answer:"HATTA", difficulty:2},
+    {clue:"Tokoh emansipasi wanita, 'Habis Gelap Terbitlah Terang'", answer:"KARTINI", difficulty:2},
+    {clue:"Presiden ke-2 Indonesia, era Orde Baru", answer:"SOEHARTO", difficulty:2},
+    {clue:"Panglima besar TNI saat perang kemerdekaan", answer:"SUDIRMAN", difficulty:3},
+    {clue:"Presiden ke-3, bapak teknologi Indonesia", answer:"HABIBIE", difficulty:3},
+    {clue:"Presiden wanita pertama Indonesia", answer:"MEGAWATI", difficulty:3},
+    {clue:"Pahlawan dari Maluku yang melawan Belanda", answer:"PATTIMURA", difficulty:3},
+    {clue:"Pahlawan pemimpin Perang Jawa 1825-1830", answer:"DIPONEGORO", difficulty:3},
+    {clue:"Bapak Pendidikan Nasional, pendiri Taman Siswa", answer:"DEWANTARA", difficulty:4},
+    {clue:"Pahlawan Makassar, 'Ayam Jantan dari Timur'", answer:"HASANUDDIN", difficulty:4},
+    {clue:"Sastrawan penulis Tetralogi Buru", answer:"PRAMOEDYA", difficulty:5},
+  ],
+  "Daerah": [
+    {clue:"Pulau Dewata, tujuan wisata terkenal", answer:"BALI", difficulty:1},
+    {clue:"Pulau terpadat penduduknya di Indonesia", answer:"JAWA", difficulty:1},
+    {clue:"Provinsi paling barat, dijuluki Serambi Mekah", answer:"ACEH", difficulty:2},
+    {clue:"Provinsi paling timur Indonesia", answer:"PAPUA", difficulty:2},
+    {clue:"Ibu kota negara Indonesia", answer:"JAKARTA", difficulty:2},
+    {clue:"Kota Kembang di Jawa Barat", answer:"BANDUNG", difficulty:2},
+    {clue:"Kota di Sumatera Barat, asal masakan rendang", answer:"PADANG", difficulty:2},
+    {clue:"Kota Pahlawan, terbesar di Jawa Timur", answer:"SURABAYA", difficulty:3},
+    {clue:"Pulau tempat hewan kadal raksasa hidup", answer:"KOMODO", difficulty:3},
+    {clue:"Pulau berbentuk huruf K, ada kota Makassar", answer:"SULAWESI", difficulty:3},
+    {clue:"Kota pelajar, masih memiliki Keraton dan Sultan", answer:"YOGYAKARTA", difficulty:4},
+    {clue:"Pulau besar lokasi ibu kota baru Nusantara", answer:"KALIMANTAN", difficulty:4},
+  ],
+  "Pengetahuan": [
+    {clue:"Satuan terkecil makhluk hidup", answer:"SEL", difficulty:1},
+    {clue:"Planet tempat manusia tinggal", answer:"BUMI", difficulty:1},
+    {clue:"Organ tubuh untuk berpikir", answer:"OTAK", difficulty:1},
+    {clue:"Logam mulia berwarna kuning", answer:"EMAS", difficulty:2},
+    {clue:"Benua tempat Indonesia berada", answer:"ASIA", difficulty:2},
+    {clue:"Cairan merah yang mengalir dalam tubuh", answer:"DARAH", difficulty:2},
+    {clue:"Gas yang dihirup manusia untuk bernapas", answer:"OKSIGEN", difficulty:2},
+    {clue:"Bintang di pusat tata surya", answer:"MATAHARI", difficulty:2},
+    {clue:"Gaya yang menarik benda ke bumi", answer:"GRAVITASI", difficulty:3},
+    {clue:"Planet terdekat dengan matahari", answer:"MERKURIUS", difficulty:3},
+    {clue:"Ilmu yang mempelajari makhluk hidup", answer:"BIOLOGI", difficulty:3},
+    {clue:"Proses tumbuhan membuat makanan dengan cahaya", answer:"FOTOSINTESIS", difficulty:5},
+  ],
+};
+const THEME_META = {
+  'Makanan':{icon:'🍜'}, 'Tokoh':{icon:'🦸'}, 'Daerah':{icon:'🗺️'}, 'Pengetahuan':{icon:'🔬'}, 'Acak':{icon:'🎲'},
+};
+const THEME_KEYS = ['Makanan','Tokoh','Daerah','Pengetahuan','Acak'];   // Acak = campur semua tema
+
+const CFG = {
+  base:100, maxSpeedBonus:100,         // timer is per-tournament (T.timerMs)
+  diffMult:{1:1.0,2:1.15,3:1.3,4:1.45,5:1.6},
+};
+const PREP_SECONDS=3;                   // "Bersiap" pause before each question / turn switch
+const REVEAL_FRAC={1:0.6,2:0.5,3:0.4,4:0.3,5:0.2};
+// Tingkat kesulitan: rentang level soal + penyesuaian huruf terbuka & skor (sama seperti Solo)
+const DIFF = {
+  mudah:  {label:'Mudah',  band:[1,2,3], reveal:+0.18, mult:0.9 },
+  sedang: {label:'Sedang', band:[2,3,4], reveal:0,     mult:1.0 },
+  sulit:  {label:'Sulit',  band:[3,4,5], reveal:-0.12, mult:1.15},
+};
+const TEAM_COLORS=['var(--tA)','var(--tB)','var(--tC)','var(--tD)'];
+
+// ---- SFX -----------------------------------------------------------------
+let actx;
+function beep(f,d,t='sine',v=0.2){if(localStorage.getItem('kk_sfx')==='off')return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;o.connect(g);g.connect(actx.destination);
+  g.gain.setValueAtTime(Math.max(0.0001,v*kkSfxVol()),actx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+d);
+  o.start();o.stop(actx.currentTime+d);}catch(e){}}
+const sfx={
+  correct(){beep(987.77,0.07,'square',0.18);setTimeout(()=>beep(1318.51,0.14,'square',0.16),70);},  // Mario coin
+  wrong(){beep(392,0.08,'triangle',0.14);setTimeout(()=>beep(311,0.14,'triangle',0.13),70);},       // gentle "aww"
+  timeout(){beep(440,0.08,'triangle',0.13);setTimeout(()=>beep(294,0.18,'triangle',0.12),90);},      // playful bloop
+  tick(){beep(1046,0.03,'sine',0.05);}, click(){beep(880,0.025,'square',0.05);},
+  win(){[659,784,988,1319,1047,1568].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'square',0.15),i*105));},  // bright fanfare
+};
+
+// ---- Procedural background music (self-contained, no audio files) --------
+const NOTE={
+  C2:65.41,D2:73.42,E2:82.41,F2:87.31,G2:98.00,A2:110.00,B2:123.47,
+  C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+  C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+  C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00};
+// Original upbeat 8-bit loop — 32 steps over a bright I–V–vi–IV (C–G–Am–F).
+const BASS=['C2','C3','G2','C3','C2','C3','G2','C3', 'G2','G3','D3','G3','G2','G3','D3','G3',
+            'A2','A3','E3','A3','A2','A3','E3','A3', 'F2','F3','C3','F3','F2','F3','C3','F3'];
+const LEAD=['C5','','E5','C5','G4','','A4','G4', 'B4','','D5','B4','G4','','A4','B4',
+            'C5','','E5','C5','A4','','G4','A4', 'A4','','C5','A4','F4','','G4','E4'];
+const CHORDS=[['C4','E4','G4'],['G3','B3','D4'],['A3','C4','E4'],['F3','A3','C4']];
+let bgm={on:false,muted:localStorage.getItem('kk_music')==='off',timer:null,nextTime:0,step:0,mood:'lobby',gain:null};
+// shared volume settings (0..1) from the hub
+function kkMusicVol(){const v=localStorage.getItem('kk_music_vol');return v==null?0.6:parseFloat(v);}
+function kkSfxVol(){const v=localStorage.getItem('kk_sfx_vol');return v==null?0.8:parseFloat(v);}
+function bgmStart(mood){
+  try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  if(actx.resume) actx.resume();
+  if(mood) bgm.mood=mood;
+  if(!bgm.gain){ bgm.gain=actx.createGain(); bgm.gain.connect(actx.destination); }
+  bgm.gain.gain.value=bgm.muted?0:0.18*kkMusicVol();
+  if(bgm.on) return;
+  bgm.on=true; bgm.step=0; bgm.nextTime=actx.currentTime+0.06;
+  bgm.timer=setInterval(bgmTick,25);
+}
+function bgmMood(m){ if(bgm.on&&m) bgm.mood=m; }
+function bgmTick(){
+  if(!bgm.on||!actx) return;
+  const bpm=bgm.mood==='play'?158:132, stepDur=(60/bpm)/2;   // upbeat; play a touch faster than lobby
+  while(bgm.nextTime<actx.currentTime+0.12){ bgmStep(bgm.step%32,bgm.nextTime,stepDur); bgm.step++; bgm.nextTime+=stepDur; }
+}
+function bgmStep(i,t,dur){
+  const calm=bgm.mood!=='play';
+  // driving octave bass
+  if(BASS[i]) bgmVoice(NOTE[BASS[i]], t, dur*0.95, 'triangle', calm?0.13:0.17);
+  // square-wave lead hook
+  const hi=LEAD[i];
+  if(hi) bgmVoice(NOTE[hi], t, dur*0.92, 'square', calm?0.07:0.09);
+  // shimmering chord arpeggio
+  const chord=CHORDS[Math.floor(i/8)%4];
+  if(calm){ if(i%2===0) bgmVoice(NOTE[chord[(i/2)%3]], t, dur*0.8, 'triangle', 0.03); }
+  else { bgmVoice(NOTE[chord[i%3]], t, dur*0.45, 'square', 0.035);
+         bgmVoice(6200, t, 0.012, 'square', 0.012); }            // soft hi-hat tick
+  // kick on the downbeats
+  if(i%4===0) bgmVoice((NOTE[BASS[i]]||65)/2, t, 0.05, 'square', calm?0.05:0.07);
+}
+function bgmVoice(freq,t,dur,type,vol){
+  if(!freq||!actx) return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type; o.frequency.value=freq; o.connect(g); g.connect(bgm.gain);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t); o.stop(t+dur+0.03);
+}
+function toggleMusic(){
+  bgm.muted=!bgm.muted;
+  localStorage.setItem('kk_music', bgm.muted?'off':'on');   // shared with hub
+  if(bgm.gain) bgm.gain.gain.value=bgm.muted?0:0.18*kkMusicVol();
+  if(!bgm.on&&!bgm.muted) bgmStart('lobby');   // first tap also starts it
+  const b=document.getElementById('musicBtn'); if(b) b.textContent=bgm.muted?'🔇':'🔊';
+}
+
+// ---- Tournament state ----------------------------------------------------
+let T=null;        // tournament: {teams, qPerTeam, bracket, deck, deckPtr}
+let M=null;        // current match runtime
+const card=document.getElementById('card');
+const hidden=document.getElementById('hiddenInput');
+
+function shuffled(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// soal sesuai tema + rentang kesulitan; jika kurang, pakai seluruh tema
+function poolForTheme(theme,diffKey){
+  const d=DIFF[diffKey]||DIFF.sedang;
+  const source = theme==='Acak' ? Object.values(THEMES).flat() : THEMES[theme];
+  let pool=source.filter(q=>d.band.includes(q.difficulty));
+  if(pool.length<3) pool=source.slice();
+  return pool;
+}
+function drawQuestion(){
+  if(T.deckPtr>=T.deck.length){ T.deck=shuffled(poolForTheme(T.theme,T.diff)); T.deckPtr=0; }
+  return T.deck[T.deckPtr++];
+}
+function buildRevealMask(answer,difficulty,revealAdj=0){
+  const n=answer.length; let frac=(REVEAL_FRAC[difficulty]||0.4)+revealAdj;
+  frac=Math.max(0.15,Math.min(0.75,frac));
+  let rc=Math.max(1,Math.round(n*frac)); if(rc>=n) rc=n-1;
+  const revealed=new Set(), step=n/rc;
+  for(let k=0;k<rc;k++) revealed.add(Math.floor(k*step));
+  return [...Array(n).keys()].map(i=>revealed.has(i));
+}
+
+// ---- SETUP screen --------------------------------------------------------
+let setup={teams:[]};
+// pilihan turnamen (disimpan agar tetap saat dibuka lagi) — sama seperti Solo
+let selCup = {
+  theme: localStorage.getItem('kk_cup_theme')||'Makanan',
+  time:  parseInt(localStorage.getItem('kk_cup_time')||'8',10),
+  diff:  localStorage.getItem('kk_cup_diff')||'sedang',
+  count: parseInt(localStorage.getItem('kk_cup_count')||'5',10),
+};
+function selCupTheme(t){ selCup.theme=t; localStorage.setItem('kk_cup_theme',t); sfx.click(); showSetup(); }
+function selCupOpt(group,val){ selCup[group]=val; localStorage.setItem('kk_cup_'+group,val); sfx.click(); showSetup(); }
+function cupSeg(group,opts){
+  return `<div class="seg">${opts.map(([v,l])=>
+    `<button class="segbtn ${selCup[group]===v?'sel':''}" onclick="selCupOpt('${group}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`).join('')}</div>`;
+}
+function showSetup(){
+  if(setup.teams.length===0){
+    setup.teams=[
+      {name:'Tim Alpha', members:['Alex','Sam']},
+      {name:'Tim Bravo', members:['Riya','Jordan']},
+    ];
+  }
+  T=null;M=null;
+  card.innerHTML=`
+    <div class="brandlogo">KATA-KATAIN</div>
+    <p class="sub" style="text-align:center">🏆 Cup / Turnamen · ${setup.teams.length} tim · giliran bergantian · bagan gugur</p>
+    <div id="teams"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn secondary small" onclick="addTeam()" ${setup.teams.length>=4?'disabled style=opacity:.4':''}>+ Tambah tim (maks 4)</button>
+    </div>
+    <label class="f">Pilih tema</label>
+    <div class="themes">${THEME_KEYS.map(t=>`
+      <div class="theme-tile ${selCup.theme===t?'sel':''}" onclick="selCupTheme('${t}')">
+        <div class="tic">${THEME_META[t].icon}</div><div class="tnm">${t}</div>
+      </div>`).join('')}</div>
+    <label class="f">Tingkat kesulitan</label>
+    ${cupSeg('diff',[['mudah','Mudah'],['sedang','Sedang'],['sulit','Sulit']])}
+    <label class="f">Waktu jawab per soal</label>
+    ${cupSeg('time',[[5,'5 detik'],[8,'8 detik'],[10,'10 detik']])}
+    <label class="f">Soal per tim / pertandingan</label>
+    ${cupSeg('count',[[3,'3'],[5,'5'],[10,'10']])}
+    <button class="btn" style="margin-top:20px" onclick="startTournament()">Buat bagan →</button>
+    <div class="hint">Tiap tim butuh nama &amp; minimal 1 anggota. Saat gilirannya, anggota yang disebut menjawab di keyboard (bergantian).</div>
+    <div style="text-align:center;margin-top:14px"><a href="index.html" style="color:var(--gold);font-size:8px;line-height:1.8;text-decoration:none">↩ GAME ZONE</a></div>
+  `;
+  renderTeamEditors();
+}
+function renderTeamEditors(){
+  const wrap=document.getElementById('teams'); if(!wrap) return;
+  wrap.innerHTML=setup.teams.map((t,ti)=>`
+    <div class="team-edit">
+      <div class="hd">
+        <span class="dot" style="background:${TEAM_COLORS[ti]}"></span>
+        <input value="${t.name.replace(/"/g,'&quot;')}" oninput="setup.teams[${ti}].name=this.value" style="flex:1"/>
+        ${setup.teams.length>2?`<button class="btn secondary small" onclick="removeTeam(${ti})">✕</button>`:''}
+      </div>
+      <div class="row">
+        <input id="mem${ti}" placeholder="Nama anggota…" onkeydown="if(event.key==='Enter')addMember(${ti})" style="flex:1"/>
+        <button class="btn secondary small" onclick="addMember(${ti})" ${t.members.length>=10?'disabled style=opacity:.4':''}>Tambah</button>
+      </div>
+      <div class="members">${t.members.map((m,mi)=>`<span class="chip">${m}<b onclick="removeMember(${ti},${mi})">✕</b></span>`).join('')||'<span class="tbd">belum ada anggota</span>'}</div>
+    </div>`).join('');
+}
+function addTeam(){ if(setup.teams.length>=4)return; const i=setup.teams.length;
+  setup.teams.push({name:'Tim '+['Alpha','Bravo','Charlie','Delta'][i], members:[]}); showSetup(); }
+function removeTeam(i){ if(setup.teams.length<=2)return; setup.teams.splice(i,1); showSetup(); }
+function addMember(ti){ const el=document.getElementById('mem'+ti); const v=(el.value||'').trim();
+  if(!v||setup.teams[ti].members.length>=10) return; setup.teams[ti].members.push(v); el.value=''; renderTeamEditors();
+  setTimeout(()=>{const e=document.getElementById('mem'+ti);if(e)e.focus();},0); }
+function removeMember(ti,mi){ setup.teams[ti].members.splice(mi,1); renderTeamEditors(); }
+
+// ---- Build tournament + bracket ------------------------------------------
+function startTournament(){
+  for(const t of setup.teams){ if(!t.name.trim()||t.members.length<1){ alert('Setiap tim butuh nama dan minimal satu anggota.'); return; } }
+  sfx.click(); bgmStart('lobby');
+  const qpt=selCup.count;
+  const atime=selCup.time;
+  const d=DIFF[selCup.diff]||DIFF.sedang;
+  const teams=setup.teams.map((t,i)=>({id:i,name:t.name.trim(),color:TEAM_COLORS[i],
+    members:t.members.slice(),total:0,played:0,wins:0}));
+  T={teams, qPerTeam:qpt, timerMs:atime*1000, theme:selCup.theme, diff:selCup.diff, revealAdj:d.reveal,
+     deck:shuffled(poolForTheme(selCup.theme,selCup.diff)), deckPtr:0,
+     bracket:null, matchPtr:0, recap:[]};
+  T.bracket=makeBracket(teams);
+  showBracket();
+}
+function mk(label,aId,bId){return {label,aId,bId,scoreA:0,scoreB:0,winner:null,loser:null,done:false};}
+// Random draw for the knockout stage: shuffle the 4 teams into the two semifinals.
+function drawSemifinals(bracket, ids){
+  const o=shuffled(ids);
+  bracket.matches[0].aId=o[0]; bracket.matches[0].bId=o[1];
+  bracket.matches[1].aId=o[2]; bracket.matches[1].bId=o[3];
+}
+function makeBracket(teams){
+  const n=teams.length;
+  if(n===2){ return {format:'final', matches:[mk('Final',0,1)]}; }
+  if(n===4){
+    const bracket={format:'bracket', matches:[
+      mk('Semifinal 1',null,null), mk('Semifinal 2',null,null),
+      mk('Juara 3',null,null),
+      mk('Final',null,null),
+    ]};
+    drawSemifinals(bracket, teams.map(t=>t.id));   // randomised pairings by default
+    return bracket;
+  }
+  // 3 teams → round-robin
+  return {format:'roundrobin', matches:[
+    mk('Babak 1',0,1), mk('Babak 2',0,2), mk('Babak 3',1,2),
+  ]};
+}
+// Re-roll the knockout draw — allowed only before any match has been played.
+function randomiseBracket(){
+  if(!T || T.bracket.format!=='bracket') return;
+  if(T.bracket.matches.some(m=>m.done)) return;    // locked once play has started
+  sfx.click();
+  const [,,third,final]=T.bracket.matches;
+  third.aId=third.bId=third.winner=third.loser=null;   // dependents reset
+  final.aId=final.bId=final.winner=final.loser=null;
+  drawSemifinals(T.bracket, T.teams.map(t=>t.id));
+  showBracket();
+}
+
+// ---- BRACKET screen ------------------------------------------------------
+function teamName(id){ return id==null?null:T.teams[id].name; }
+function teamDot(id){ return id==null?'':`<span class="dot" style="background:${T.teams[id].color}"></span>`; }
+function nextPlayableIndex(){
+  return T.bracket.matches.findIndex(m=>!m.done && m.aId!=null && m.bId!=null);
+}
+function resolveDependents(){
+  // For 4-team bracket, fill final/3rd once both semis done
+  if(T.bracket.format!=='bracket') return;
+  const [sf1,sf2,third,final]=T.bracket.matches;
+  if(sf1.done&&sf2.done){
+    if(final.aId==null){ final.aId=sf1.winner; final.bId=sf2.winner; }
+    if(third.aId==null){ third.aId=sf1.loser; third.bId=sf2.loser; }
+  }
+}
+function showBracket(){
+  resolveDependents();
+  const nextIdx=nextPlayableIndex();
+  const allDone=T.bracket.matches.every(m=>m.done);
+  const canShuffle=T.bracket.format==='bracket' && !T.bracket.matches.some(m=>m.done);
+  card.innerHTML=`
+    <h1>🏆 ${({final:'Final',bracket:'Bagan Gugur',roundrobin:'Setengah Kompetisi'})[T.bracket.format]}</h1>
+    <p class="sub">${T.teams.length} tim · ${T.qPerTeam} soal per tim tiap laga</p>
+    ${renderLeaderboard()}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px">
+      <h2 style="margin:0">Pertandingan</h2>
+      ${canShuffle?`<button class="btn secondary small" onclick="randomiseBracket()">🎲 Acak undian</button>`:''}
+    </div>
+    <div class="bracket">${T.bracket.matches.map((m,i)=>renderMatchRow(m,i,nextIdx)).join('')}</div>
+    ${allDone?`<button class="btn" style="margin-top:18px" onclick="showFinalStandings()">Lihat klasemen akhir →</button>`
+              :`<div class="hint" style="margin-top:14px">Mainkan laga yang disorot. Slot bertanda "pemenang…" terisi otomatis.</div>`}
+    <button class="btn secondary" style="margin-top:10px" onclick="showSetup()">↩ Kembali ke pengaturan</button>
+  `;
+}
+function renderMatchRow(m,i,nextIdx){
+  const ready=m.aId!=null&&m.bId!=null;
+  const teamLine=(id,fallback,isWin)=>`
+    <div class="mt ${isWin?'win':''}">
+      <span class="nm">${id!=null?teamDot(id)+teamName(id):`<span class="tbd">${fallback}</span>`}</span>
+      <span>${m.done&&id!=null?(id===m.aId?m.scoreA:m.scoreB):''}</span>
+    </div>`;
+  let fbA='—',fbB='—';
+  if(m.label==='Final'){fbA='Pemenang SF1';fbB='Pemenang SF2';}
+  if(m.label==='Juara 3'){fbA='Kalah SF1';fbB='Kalah SF2';}
+  return `<div class="match">
+    <div class="meta">${m.label}</div>
+    <div class="teams">
+      ${teamLine(m.aId,fbA,m.done&&m.winner===m.aId)}
+      ${teamLine(m.bId,fbB,m.done&&m.winner===m.bId)}
+    </div>
+    <div class="go">${m.done?'<span style="color:var(--greenL);font-size:18px">✓</span>'
+      :(i===nextIdx?`<button class="btn small" onclick="beginMatch(${i})">Main ▶</button>`
+        :(ready?'':'<span class="tbd" style="font-size:7px">menunggu</span>'))}</div>
+  </div>`;
+}
+function renderLeaderboard(){
+  const ranked=T.teams.slice().sort((a,b)=> b.wins-a.wins || b.total-a.total);
+  return `<h2>Klasemen Tim</h2>
+    <div class="standings">${ranked.map((t)=>`
+      <div class="pos"><div class="nm" style="display:flex;gap:8px;align-items:center">${teamDot(t.id)}${t.name}</div>
+        <div style="color:var(--muted);font-size:7px">${t.wins}M · ${t.total} poin</div></div>`).join('')}</div>`;
+}
+
+// ---- MATCH play ----------------------------------------------------------
+function beginMatch(i){
+  sfx.click();
+  const m=T.bracket.matches[i];
+  M={ matchIdx:i, m,
+      A:T.teams[m.aId], B:T.teams[m.bId],
+      ptrA:0, ptrB:0,           // round-robin member pointers
+      scoreA:0, scoreB:0,
+      turn:0,                    // 0..(qPerTeam*2-1)
+      totalTurns:T.qPerTeam*2 };
+  matchIntro();
+}
+function matchIntro(){
+  card.innerHTML=`
+    <div class="big-emoji">⚔️</div>
+    <h1 style="text-align:center">${M.m.label}</h1>
+    <p class="sub" style="text-align:center">${M.A.name} vs ${M.B.name}</p>
+    <div class="scorebar">
+      <div class="teamscore"><div class="nm">${teamDot(M.A.id)}${M.A.name}</div><div style="font-size:7px;color:var(--muted)">${M.A.members.length} anggota</div></div>
+      <div class="teamscore"><div class="nm">${teamDot(M.B.id)}${M.B.name}</div><div style="font-size:7px;color:var(--muted)">${M.B.members.length} anggota</div></div>
+    </div>
+    <p class="hint">Tim bergiliran. Tiap tim menjawab ${T.qPerTeam} soal; anggota bergantian. Pemain yang disebut menjawab di keyboard.</p>
+    <button class="btn" onclick="nextTurn()">Mulai pertandingan ▶</button>
+  `;
+}
+function activeTeamKey(){ return M.turn%2===0?'A':'B'; }
+function nextTurn(){
+  if(M.turn>=M.totalTurns){ return endMatch(); }
+  const key=activeTeamKey();
+  const team=key==='A'?M.A:M.B;
+  const ptr=key==='A'?M.ptrA:M.ptrB;
+  const member=team.members[ptr%team.members.length];
+  const q=drawQuestion();
+  const mask=buildRevealMask(q.answer,q.difficulty,T.revealAdj);
+  M.cur={ key, team, member, q, mask,
+    typed:q.answer.split('').map((ch,i)=>mask[i]?ch:''),
+    startMs:0, locked:false };          // startMs set when the question actually begins
+  showPrepare();                        // "Bersiap" pause before each question / turn switch
+}
+
+// Get-ready pause: announces the next player/team, counts down, then starts the question.
+let prepTimer=null;
+function showPrepare(){
+  bgmMood('lobby');
+  const c=M.cur, first=(M.turn===0);
+  let n=PREP_SECONDS;
+  card.innerHTML=`
+    <div class="scorebar">
+      <div class="teamscore ${c.key==='A'?'active':''}"><div class="nm">${teamDot(M.A.id)}${M.A.name}</div><div class="sc">${M.scoreA}</div></div>
+      <div class="teamscore ${c.key==='B'?'active':''}"><div class="nm">${teamDot(M.B.id)}${M.B.name}</div><div class="sc">${M.scoreB}</div></div>
+    </div>
+    <div class="big-emoji">⏳</div>
+    <h1 style="text-align:center">${first?'Match dimulai!':'Giliran berikutnya'}</h1>
+    <p class="sub" style="text-align:center;font-size:15px">${teamDot(c.team.id)} <b style="color:var(--gold)">${c.member}</b> — ${c.team.name}<br>bersiap menjawab…</p>
+    <div style="text-align:center;font-size:56px;font-weight:bold;color:var(--gold)" id="prepnum">${n}</div>
+    <button class="btn" onclick="beginQuestion()">Mulai sekarang ▶</button>
+    <div class="hint">Soal ${Math.floor(M.turn/2)+1}/${T.qPerTeam} · ${T.timerMs/1000} detik untuk menjawab</div>
+  `;
+  clearInterval(prepTimer);
+  prepTimer=setInterval(()=>{
+    n--;
+    if(n<=0){ clearInterval(prepTimer); beginQuestion(); return; }
+    const el=document.getElementById('prepnum'); if(el) el.textContent=n;
+    sfx.tick();
+  },1000);
+}
+function beginQuestion(){
+  clearInterval(prepTimer);
+  if(!M.cur || M.cur.locked || M.cur.startMs) return;   // guard double-start
+  bgmStart('play');                                     // tense tempo during the question
+  M.cur.startMs=performance.now();
+  renderTurn();
+  startTimer();
+  setTimeout(()=>{ hidden.value=''; hidden.focus(); },60);
+}
+
+let timerRAF=null,lastTick=-1;
+function startTimer(){
+  cancelAnimationFrame(timerRAF); lastTick=-1;
+  const tick=()=>{
+    if(!M.cur||M.cur.locked) return;
+    const remain=Math.max(0,T.timerMs-(performance.now()-M.cur.startMs));
+    const frac=remain/T.timerMs;
+    const bar=document.getElementById('bar'); if(bar)bar.style.transform=`scaleX(${frac})`;
+    const rn=document.getElementById('ringnum'); const ra=document.getElementById('ringarc');
+    const secs=Math.ceil(remain/1000); if(rn)rn.textContent=secs;
+    if(ra){const C=2*Math.PI*28;ra.style.strokeDashoffset=C*(1-frac);}
+    if(secs!==lastTick&&secs<=3&&secs>0){sfx.tick();lastTick=secs;}
+    if(remain<=0){ timeoutMiss(); return; }
+    timerRAF=requestAnimationFrame(tick);
+  };
+  timerRAF=requestAnimationFrame(tick);
+}
+
+function currentGuess(){ return M.cur.typed.join(''); }
+function handleType(ch){
+  if(!M.cur||M.cur.locked) return;
+  ch=ch.toUpperCase(); if(!/[A-Z]/.test(ch)) return;
+  const c=M.cur; let pos=-1;
+  for(let i=0;i<c.q.answer.length;i++){ if(!c.mask[i]&&c.typed[i]===''){pos=i;break;} }
+  if(pos===-1) return;
+  c.typed[pos]=ch; sfx.click();
+  renderBoxes();
+  if(c.typed.every(x=>x!=='')) submitAnswer();
+}
+function handleBackspace(){
+  if(!M.cur||M.cur.locked) return; const c=M.cur;
+  for(let i=c.q.answer.length-1;i>=0;i--){ if(!c.mask[i]&&c.typed[i]!==''){c.typed[i]='';break;} }
+  renderBoxes();
+}
+function awardAndAdvance(correct,points,timedOut){
+  const c=M.cur;
+  if(c.key==='A') M.scoreA+=points; else M.scoreB+=points;
+  c.team.total+=points;              // cumulative leaderboard
+  // advance round-robin pointer for the team that just played
+  if(c.key==='A') M.ptrA++; else M.ptrB++;
+  // record for the end-of-session recap; correct answers stay hidden during play
+  T.recap.push({matchLabel:M.m.label, clue:c.q.clue, answer:c.q.answer,
+                team:c.team.name, member:c.member, correct, timedOut});
+  renderBoxes(true);
+  const toast=document.getElementById('toast');
+  if(toast){
+    // No correct-answer hint on wrong/timeout — answers revealed only in the recap.
+    if(correct){toast.textContent=`+${points} ✓`;toast.className='toast good';}
+    else{toast.textContent=timedOut?`Waktu habis!`:`Kurang tepat!`;toast.className='toast bad';card.classList.add('shake');}
+  }
+  updateScores();
+  // pause between questions / players, then the next "Bersiap" countdown
+  setTimeout(()=>{ card.classList.remove('shake'); M.turn++; nextTurn(); }, correct?900:1400);
+}
+function submitAnswer(){
+  if(!M.cur||M.cur.locked) return; const c=M.cur; c.locked=true; cancelAnimationFrame(timerRAF);
+  const remain=Math.max(0,T.timerMs-(performance.now()-c.startMs));
+  const correct=currentGuess()===c.q.answer;
+  if(correct){
+    const bonus=Math.round(CFG.maxSpeedBonus*(remain/T.timerMs));
+    const pts=Math.round((CFG.base+bonus)*(CFG.diffMult[c.q.difficulty]||1)*((DIFF[T.diff]||DIFF.sedang).mult));
+    sfx.correct(); awardAndAdvance(true,pts,false);
+  }else{ sfx.wrong(); awardAndAdvance(false,0,false); }
+}
+function timeoutMiss(){
+  if(!M.cur||M.cur.locked) return; M.cur.locked=true; cancelAnimationFrame(timerRAF);
+  sfx.timeout(); awardAndAdvance(false,0,true);
+}
+
+function renderTurn(){
+  const c=M.cur;
+  card.innerHTML=`
+    <div class="scorebar">
+      <div class="teamscore ${c.key==='A'?'active':''}"><div class="nm">${teamDot(M.A.id)}${M.A.name}</div><div class="sc" id="scA">${M.scoreA}</div></div>
+      <div class="teamscore ${c.key==='B'?'active':''}"><div class="nm">${teamDot(M.B.id)}${M.B.name}</div><div class="sc" id="scB">${M.scoreB}</div></div>
+    </div>
+    <div class="turnbar">${teamDot(c.team.id)} <b>${c.member}</b> — ${c.team.name} · giliran ${Math.floor(M.turn/2)+1}/${T.qPerTeam}</div>
+    <div class="hud">
+      <div class="stat">Lv ${c.q.difficulty}</div>
+      <div class="ring"><svg width="64" height="64">
+        <circle cx="32" cy="32" r="28" stroke="#202038" stroke-width="8" fill="none"/>
+        <circle id="ringarc" cx="32" cy="32" r="28" stroke="#fac000" stroke-width="8" fill="none" stroke-dasharray="${2*Math.PI*28}" stroke-dashoffset="0"/>
+      </svg><div class="num" id="ringnum">5</div></div>
+      <div class="stat" style="text-align:right">${M.m.label}</div>
+    </div>
+    <div class="clue">${c.q.clue}</div>
+    <div class="timerbar"><i id="bar"></i></div>
+    <div class="boxes" id="boxes"></div>
+    <div class="toast" id="toast"></div>
+    <div class="row">
+      <button class="btn secondary" style="flex:.5" onclick="handleBackspace()">⌫</button>
+      <button class="btn" style="flex:1" onclick="submitAnswer()">Kirim</button>
+    </div>
+    <div class="hint">${c.member}, ketik huruf yang kosong · ${T.timerMs/1000} detik</div>
+  `;
+  renderBoxes();
+}
+function renderBoxes(revealAnswer){
+  const c=M.cur; if(!c) return; const wrap=document.getElementById('boxes'); if(!wrap) return;
+  wrap.innerHTML='';
+  const locked=revealAnswer&&c.locked;
+  const right=locked&&(c.q.answer===currentGuess());
+  let activePos=-1; for(let i=0;i<c.q.answer.length;i++){ if(!c.mask[i]&&c.typed[i]===''){activePos=i;break;} }
+  for(let i=0;i<c.q.answer.length;i++){
+    const d=document.createElement('div'); d.className='lbox';
+    if(c.mask[i]) d.classList.add('revealed');
+    if(!c.mask[i]&&i===activePos&&!c.locked) d.classList.add('active');
+    if(locked&&right){
+      // correct: show the answer in green (the player got it)
+      if(!c.mask[i]) d.classList.add('correct');
+      d.textContent=c.q.answer[i];
+    } else if(locked){
+      // wrong/timeout: DO NOT reveal the answer — only show the player's own letters in red
+      if(!c.mask[i]) d.classList.add('wrong');
+      d.textContent = c.mask[i] ? c.q.answer[i] : (c.typed[i]||'');
+    } else d.textContent=c.typed[i]||'';
+    wrap.appendChild(d);
+  }
+}
+function updateScores(){ const a=document.getElementById('scA'),b=document.getElementById('scB');
+  if(a)a.textContent=M.scoreA; if(b)b.textContent=M.scoreB; }
+
+function endMatch(){
+  cancelAnimationFrame(timerRAF); bgmMood('lobby');
+  const m=M.m; m.scoreA=M.scoreA; m.scoreB=M.scoreB;
+  // decide winner (tie-break: fewer... we just use score; exact tie → team A by seed)
+  const aWins = M.scoreA>=M.scoreB;
+  m.winner = aWins? M.A.id : M.B.id;
+  m.loser  = aWins? M.B.id : M.A.id;
+  m.done=true;
+  M.A.played++; M.B.played++;
+  T.teams[m.winner].wins++;
+  sfx.win();
+  card.innerHTML=`
+    <div class="big-emoji">🎉</div>
+    <h1 style="text-align:center">${m.label} — Hasil</h1>
+    <div class="scorebar" style="margin-top:14px">
+      <div class="teamscore ${m.winner===M.A.id?'active':''}"><div class="nm">${teamDot(M.A.id)}${M.A.name}</div><div class="sc">${M.scoreA}</div></div>
+      <div class="teamscore ${m.winner===M.B.id?'active':''}"><div class="nm">${teamDot(M.B.id)}${M.B.name}</div><div class="sc">${M.scoreB}</div></div>
+    </div>
+    <p style="text-align:center;font-size:11px;line-height:1.7;margin:14px 0">🏅 <b>${teamName(m.winner)}</b> ${M.scoreA===M.scoreB?'(menang lewat seri)':'menang'}!</p>
+    <button class="btn" onclick="showBracket()">Kembali ke bagan →</button>
+  `;
+}
+
+function showFinalStandings(){
+  // ranking: for bracket use final/3rd results; else by wins then points
+  let ranked;
+  if(T.bracket.format==='bracket'){
+    const [sf1,sf2,third,final]=T.bracket.matches;
+    ranked=[final.winner,final.loser,third.winner,third.loser].map(id=>T.teams[id]);
+  } else {
+    ranked=T.teams.slice().sort((a,b)=> b.wins-a.wins || b.total-a.total);
+  }
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  sfx.win();
+  card.innerHTML=`
+    <div class="big-emoji">🏆</div>
+    <h1 style="text-align:center">Klasemen Akhir</h1>
+    <p class="sub" style="text-align:center">${T.bracket.format==='bracket'?'Bagan gugur selesai':'Setengah kompetisi selesai'}</p>
+    <div class="standings" style="margin-top:14px">
+      ${ranked.map((t,i)=>`<div class="pos">
+        <div class="nm" style="display:flex;gap:10px;align-items:center"><span class="rank">${medals[i]||(i+1)}</span>${teamDot(t.id)}${t.name}</div>
+        <div style="color:var(--muted);font-size:7px">${t.wins}M · ${t.total} poin</div></div>`).join('')}
+    </div>
+    <button class="btn" style="margin-top:18px" onclick="showRecap()">📖 Pembahasan — lihat kunci jawaban</button>
+    <button class="btn secondary" style="margin-top:10px" onclick="showBracket()">Tinjau bagan</button>
+    <button class="btn secondary" style="margin-top:10px" onclick="showSetup()">Turnamen baru</button>
+  `;
+}
+
+// Recap / pembahasan — correct answers are shown ONLY here, at end of session.
+function showRecap(){
+  card.innerHTML=`
+    <div class="big-emoji">📖</div>
+    <h1 style="text-align:center">Pembahasan</h1>
+    <p class="sub" style="text-align:center">Kunci jawaban seluruh soal sesi ini</p>
+    <div style="max-height:58vh;overflow:auto;margin-top:8px">
+      ${T.recap.map((r)=>`
+        <div style="display:flex;gap:8px;padding:10px 4px;border-bottom:3px solid #2a2a44;font-size:8px;line-height:1.7;align-items:flex-start">
+          <span style="color:${r.correct?'var(--green)':'var(--red)'};flex:0 0 16px">${r.correct?'✓':'✗'}</span>
+          <div style="flex:1">
+            <div style="color:var(--muted)">${r.clue}</div>
+            <div><b style="letter-spacing:2px">${r.answer}</b>
+              <span style="color:var(--muted);font-size:12px">· ${r.member} (${r.team})${(!r.correct&&r.timedOut)?' · waktu habis':''}</span></div>
+          </div>
+        </div>`).join('')||'<p class="hint">Belum ada soal yang dimainkan.</p>'}
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="showFinalStandings()">↩ Kembali ke klasemen</button>
+  `;
+}
+
+// ---- Input wiring (single source = hidden input) -------------------------
+hidden.addEventListener('input', e=>{ for(const ch of e.target.value) handleType(ch); e.target.value=''; });
+document.addEventListener('keydown', e=>{
+  if(!M||!M.cur) return;
+  if(e.key==='Backspace'){ handleBackspace(); e.preventDefault(); }
+  else if(e.key==='Enter'){ submitAnswer(); e.preventDefault(); }
+});
+function keepFocus(){ if(M&&M.cur&&!M.cur.locked) hidden.focus(); }
+document.addEventListener('click', keepFocus);
+document.addEventListener('touchstart', keepFocus, {passive:true});
+hidden.addEventListener('blur', ()=>{ if(M&&M.cur&&!M.cur.locked) setTimeout(keepFocus,0); });
+
+showSetup();
+// reflect the shared music setting on the floating button at load
+{const b=document.getElementById('musicBtn'); if(b)b.textContent=bgm.muted?'🔇':'🔊';}
+// Unlock/resume the AudioContext on the first user gesture (autoplay policy).
+function kkUnlock(){ try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,kkUnlock));
+</script>
+</body>
+</html>
