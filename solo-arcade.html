@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -126,7 +126,7 @@
     box-shadow:inset 3px 3px 0 #3a3a5c;padding:12px;font-size:9px;width:100%;}
   label.f{display:block;color:var(--gold);font-size:8px;line-height:1.8;margin:16px 0 8px;}
   /* theme thumbnails — satu baris berisi 5 (termasuk Acak) */
-  .themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px;}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;}
   .theme-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;cursor:pointer;
     background:#1c1c2e;border:3px solid var(--black);color:var(--white);
     box-shadow:inset -2px -2px 0 #12121f,inset 2px 2px 0 #3a3a5c;transition:transform .07s;}
@@ -187,6 +187,14 @@ const THEMES = {
     {clue:"Sayuran rebus disiram saus kacang", answer:"GADOGADO", difficulty:3},
     {clue:"Sup daging berkuah hitam dari kluwek, khas Jawa Timur", answer:"RAWON", difficulty:4},
     {clue:"Nasi yang digoreng dengan bumbu", answer:"NASIGORENG", difficulty:4},
+    {clue:"Makanan pokok dari beras yang ditanak", answer:"NASI", difficulty:1},
+    {clue:"Makanan dari tepung berbentuk panjang, sering direbus", answer:"MIE", difficulty:1},
+    {clue:"Nasi dimasak dengan banyak air hingga lembek", answer:"BUBUR", difficulty:2},
+    {clue:"Makanan ringan renyah pendamping nasi", answer:"KERUPUK", difficulty:2},
+    {clue:"Daging dimasak kuah kecap manis berbumbu", answer:"SEMUR", difficulty:3},
+    {clue:"Roti tebal jajanan malam, ada versi manis dan telur", answer:"MARTABAK", difficulty:3},
+    {clue:"Masakan nangka muda manis khas Yogyakarta", answer:"GUDEG", difficulty:3},
+    {clue:"Hidangan Betawi: lontong, tahu, bihun, saus kacang", answer:"KETOPRAK", difficulty:4},
   ],
   "Tokoh": [
     {clue:"Presiden pertama Republik Indonesia", answer:"SOEKARNO", difficulty:2},
@@ -201,6 +209,12 @@ const THEMES = {
     {clue:"Bapak Pendidikan Nasional, pendiri Taman Siswa", answer:"DEWANTARA", difficulty:4},
     {clue:"Pahlawan Makassar, 'Ayam Jantan dari Timur'", answer:"HASANUDDIN", difficulty:4},
     {clue:"Sastrawan penulis Tetralogi Buru", answer:"PRAMOEDYA", difficulty:5},
+    {clue:"Presiden ke-7, mantan Wali Kota Solo", answer:"JOKOWI", difficulty:2},
+    {clue:"Pencipta lagu kebangsaan Indonesia Raya", answer:"SUPRATMAN", difficulty:3},
+    {clue:"Tokoh Betawi yang namanya jadi jalan utama Jakarta", answer:"THAMRIN", difficulty:3},
+    {clue:"Tokoh pembakar semangat arek Surabaya 10 November", answer:"BUNGTOMO", difficulty:4},
+    {clue:"Diplomat ulung dijuluki 'The Grand Old Man'", answer:"AGUSSALIM", difficulty:4},
+    {clue:"Tokoh kemerdekaan penulis buku 'Madilog'", answer:"TANMALAKA", difficulty:5},
   ],
   "Daerah": [
     {clue:"Pulau Dewata, tujuan wisata terkenal", answer:"BALI", difficulty:1},
@@ -215,6 +229,13 @@ const THEMES = {
     {clue:"Pulau berbentuk huruf K, ada kota Makassar", answer:"SULAWESI", difficulty:3},
     {clue:"Kota pelajar, masih memiliki Keraton dan Sultan", answer:"YOGYAKARTA", difficulty:4},
     {clue:"Pulau besar lokasi ibu kota baru Nusantara", answer:"KALIMANTAN", difficulty:4},
+    {clue:"Kota terbesar di Sumatera Utara", answer:"MEDAN", difficulty:2},
+    {clue:"Ibu kota Provinsi Jawa Tengah", answer:"SEMARANG", difficulty:3},
+    {clue:"Pulau di timur Bali, ada Gunung Rinjani", answer:"LOMBOK", difficulty:3},
+    {clue:"Pulau terbesar di Indonesia bagian barat", answer:"SUMATERA", difficulty:3},
+    {clue:"Provinsi kepulauan rempah-rempah di timur Indonesia", answer:"MALUKU", difficulty:3},
+    {clue:"Candi Buddha terbesar di dunia, di Magelang", answer:"BOROBUDUR", difficulty:4},
+    {clue:"Surga bawah laut di Papua Barat", answer:"RAJAAMPAT", difficulty:5},
   ],
   "Pengetahuan": [
     {clue:"Satuan terkecil makhluk hidup", answer:"SEL", difficulty:1},
@@ -229,6 +250,31 @@ const THEMES = {
     {clue:"Planet terdekat dengan matahari", answer:"MERKURIUS", difficulty:3},
     {clue:"Ilmu yang mempelajari makhluk hidup", answer:"BIOLOGI", difficulty:3},
     {clue:"Proses tumbuhan membuat makanan dengan cahaya", answer:"FOTOSINTESIS", difficulty:5},
+    {clue:"Senyawa H2O yang kita minum sehari-hari", answer:"AIR", difficulty:1},
+    {clue:"Satelit alami yang mengelilingi bumi", answer:"BULAN", difficulty:1},
+    {clue:"Organ tubuh yang memompa darah", answer:"JANTUNG", difficulty:2},
+    {clue:"Bagian terkecil penyusun suatu unsur", answer:"ATOM", difficulty:2},
+    {clue:"Benda yang dapat menarik logam besi", answer:"MAGNET", difficulty:2},
+    {clue:"Kemampuan untuk melakukan usaha atau kerja", answer:"ENERGI", difficulty:3},
+    {clue:"Zat untuk membentuk kekebalan terhadap penyakit", answer:"VAKSIN", difficulty:3},
+    {clue:"Kumpulan miliaran bintang, contohnya Bima Sakti", answer:"GALAKSI", difficulty:4},
+    {clue:"Hubungan timbal balik makhluk hidup dan lingkungannya", answer:"EKOSISTEM", difficulty:4},
+  ],
+  "Hewan": [
+    {clue:"Hewan ternak penghasil susu dan daging", answer:"SAPI", difficulty:1},
+    {clue:"Unggas jantan yang berkokok di pagi hari", answer:"AYAM", difficulty:1},
+    {clue:"Hewan peliharaan berbulu yang mengeong", answer:"KUCING", difficulty:2},
+    {clue:"Hewan melata panjang tanpa kaki", answer:"ULAR", difficulty:2},
+    {clue:"Hewan berkaki empat yang biasa ditunggangi", answer:"KUDA", difficulty:2},
+    {clue:"Hewan ternak bertanduk yang mengembik", answer:"KAMBING", difficulty:2},
+    {clue:"Mamalia darat terbesar, berbelalai panjang", answer:"GAJAH", difficulty:2},
+    {clue:"Kucing besar belang, satwa khas Sumatera", answer:"HARIMAU", difficulty:3},
+    {clue:"Mamalia bercula yang dilindungi di Ujung Kulon", answer:"BADAK", difficulty:3},
+    {clue:"Burung pemangsa yang menginspirasi lambang Garuda", answer:"ELANG", difficulty:3},
+    {clue:"Mamalia laut terbesar di dunia", answer:"PAUS", difficulty:3},
+    {clue:"Kera besar berbulu merah dari Kalimantan", answer:"ORANGUTAN", difficulty:4},
+    {clue:"Kerbau kerdil endemik Pulau Sulawesi", answer:"ANOA", difficulty:4},
+    {clue:"Burung surga berbulu indah khas Papua", answer:"CENDERAWASIH", difficulty:5},
   ],
 };
 
@@ -251,11 +297,20 @@ const DIFF = {
 };
 // Ikon tema untuk thumbnail pemilihan (+ Acak = campur semua tema)
 const THEME_META = {
-  'Makanan':{icon:'🍜'}, 'Tokoh':{icon:'🦸'}, 'Daerah':{icon:'🗺️'}, 'Pengetahuan':{icon:'🔬'}, 'Acak':{icon:'🎲'},
+  'Makanan':{icon:'🍜'}, 'Tokoh':{icon:'🦸'}, 'Daerah':{icon:'🗺️'}, 'Pengetahuan':{icon:'🔬'}, 'Hewan':{icon:'🐾'}, 'Acak':{icon:'🎲'},
 };
-const THEME_KEYS = ['Makanan','Tokoh','Daerah','Pengetahuan','Acak'];
+const THEME_KEYS = ['Makanan','Tokoh','Daerah','Pengetahuan','Hewan','Acak'];
 function allQuestions(){ return Object.values(THEMES).flat(); }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ---- Coins + high score (shared with the hub via localStorage) -----------
+const HINT_COST=20;            // koin untuk membuka satu huruf
+function getCoins(){ const v=localStorage.getItem('kk_coins'); return v==null?1250:parseInt(v,10)||0; }
+function setCoins(v){ localStorage.setItem('kk_coins', Math.max(0,Math.round(v))); }
+function rekorKey(theme,diff){ return theme+'|'+diff; }
+function getRekor(theme,diff){ try{ return JSON.parse(localStorage.getItem('kk_rekor')||'{}')[rekorKey(theme,diff)]||0; }catch(e){ return 0; } }
+function setRekor(theme,diff,score){ let m={}; try{ m=JSON.parse(localStorage.getItem('kk_rekor')||'{}'); }catch(e){}
+  m[rekorKey(theme,diff)]=score; localStorage.setItem('kk_rekor',JSON.stringify(m)); }
 
 // ---- Tiny Web Audio SFX (production: licensed assets) --------------------
 let actx;
@@ -464,6 +519,28 @@ function handleBackspace(){
   renderBoxes();
 }
 
+// ---- Hint power-up: spend coins to reveal one blank letter ---------------
+function updateCoinHud(){
+  const el=document.getElementById('coinHud'); if(el) el.textContent='🪙 '+getCoins();
+  const hb=document.getElementById('hintBtn'); if(hb){ const poor=getCoins()<HINT_COST; hb.disabled=poor; hb.style.opacity=poor?'.5':''; }
+}
+function flashHintMsg(msg){ const t=document.getElementById('toast'); if(t){ t.textContent=msg; t.className='toast'; } }
+function useHint(){
+  if(!G.cur || G.cur.locked) return;
+  const c=G.cur;
+  // positions still blank (not pre-revealed, not yet typed)
+  const empty=[]; for(let i=0;i<c.q.answer.length;i++){ if(!c.mask[i] && c.typed[i]==='') empty.push(i); }
+  if(empty.length<=1){ flashHintMsg('Tinggal satu huruf — isi sendiri!'); return; }   // never auto-finish the word
+  if(getCoins()<HINT_COST){ flashHintMsg('Koin kurang untuk petunjuk'); return; }
+  const pos=empty[0];
+  c.typed[pos]=c.q.answer[pos];
+  c.mask[pos]=true;                       // treat as given (locked + colored as revealed)
+  setCoins(getCoins()-HINT_COST);
+  sfx.coin();
+  c.activePos=-1; for(let i=0;i<c.q.answer.length;i++){ if(!c.mask[i] && c.typed[i]===''){ c.activePos=i; break; } }
+  renderBoxes(); updateCoinHud();
+}
+
 function submitAnswer(){
   if(!G.cur || G.cur.locked) return;
   const c=G.cur; c.locked=true;
@@ -531,7 +608,10 @@ function renderQuestion(){
       </div>
       <div class="stat" style="text-align:right">Skor <b id="score">${G.score}</b></div>
     </div>
-    <div class="theme-pill">${G.theme} · ${(DIFF[G.diffKey]||DIFF.sedang).label} · 🔥${G.streak}</div>
+    <div class="theme-pill" style="display:flex;justify-content:space-between;gap:8px">
+      <span>${G.theme} · ${(DIFF[G.diffKey]||DIFF.sedang).label} · 🔥${G.streak}</span>
+      <span id="coinHud">🪙 ${getCoins()}</span>
+    </div>
     <div class="clue">${q.clue}</div>
     <div class="timerbar"><i id="bar"></i></div>
     <div class="boxes" id="boxes"></div>
@@ -540,9 +620,11 @@ function renderQuestion(){
       <button class="btn secondary" style="flex:.5" onclick="handleBackspace()">⌫</button>
       <button class="btn" style="flex:1" onclick="submitAnswer()">Kirim</button>
     </div>
+    <button class="btn secondary" id="hintBtn" style="margin-top:10px" onclick="useHint()">💡 Petunjuk · −${HINT_COST}🪙</button>
     <div class="hint">Ketik huruf yang kosong · otomatis terkirim saat penuh · ${CFG.timerMs/1000} detik per soal</div>
   `;
   renderBoxes();
+  updateCoinHud();
 }
 
 function renderBoxes(revealAnswer){
@@ -579,11 +661,21 @@ function endGame(){
   sfx.win();
   const acc = G.results.length? Math.round(100*G.correctCount/G.results.length):0;
   const avgMs = G.answeredCount? Math.round(G.totalAnswerMs/G.answeredCount):0;
+  // reward coins for play, then check for a new personal record (per tema+kesulitan)
+  const earned = G.correctCount*10 + G.bestStreak*5;
+  setCoins(getCoins()+earned);
+  const prevRekor=getRekor(G.theme,G.diffKey);
+  const isRecord = G.score>prevRekor && G.score>0;
+  if(isRecord) setRekor(G.theme,G.diffKey,G.score);
   card.classList.add('final');
   card.innerHTML=`
     <h1>🏁 Selesai!</h1>
     <p class="sub">${G.theme} · ${(DIFF[G.diffKey]||DIFF.sedang).label}</p>
     <div class="big">${G.score}</div>
+    <p class="sub" style="text-align:center;margin:-4px 0 8px">
+      ${isRecord?'<span style="color:var(--gold)">🏆 REKOR BARU!</span>':'🏆 Rekor: '+prevRekor}
+      &nbsp;·&nbsp; <span style="color:var(--gold)">+${earned}🪙</span> (total ${getCoins()})
+    </p>
     <div class="grid">
       <div class="cell"><span>Akurasi</span><b>${acc}%</b></div>
       <div class="cell"><span>Benar</span><b>${G.correctCount}/${G.results.length}</b></div>
@@ -593,6 +685,7 @@ function endGame(){
     <button class="btn" onclick="showStart()">Main lagi</button>
     <button class="btn secondary" style="margin-top:10px" onclick="toggleBreakdown()">Lihat rincian</button>
     <div id="breakdown" style="display:none;margin-top:14px;max-height:30vh;overflow:auto;"></div>
+    <div style="text-align:center;margin-top:16px"><a href="index.html" style="color:var(--gold);font-size:8px;line-height:1.8;text-decoration:none">↩ MENU UTAMA</a></div>
   `;
   const bd=document.getElementById('breakdown');
   bd.innerHTML=G.results.map((r,i)=>`
@@ -625,6 +718,7 @@ function showStart(){
   card.innerHTML=`
     <div class="brandlogo">KATA-KATAIN</div>
     <p class="sub" style="text-align:center">Solo Arcade — Mind Twist Game</p>
+    <p class="sub" style="text-align:center;color:var(--gold);margin-top:-8px">🪙 ${getCoins()} &nbsp;·&nbsp; 🏆 Rekor: ${getRekor(selSolo.theme,selSolo.diff)}</p>
     <label class="f">Pilih tema</label>
     <div class="themes">${themeTiles}</div>
     <label class="f">Waktu per soal</label>
@@ -635,7 +729,7 @@ function showStart(){
     ${seg('count',[[3,'3'],[5,'5'],[10,'10']])}
     <button class="btn" style="margin-top:20px" onclick="begin()">Mulai</button>
     <div class="hint">Jawab cepat &amp; benar untuk skor lebih tinggi.<br>Isi huruf yang kosong dari keyboard.</div>
-    <div style="text-align:center;margin-top:16px"><a href="index.html" style="color:var(--gold);font-size:8px;line-height:1.8;text-decoration:none">↩ GAME ZONE</a></div>
+    <div style="text-align:center;margin-top:16px"><a href="index.html" style="color:var(--gold);font-size:8px;line-height:1.8;text-decoration:none">↩ MENU UTAMA</a></div>
   `;
 }
 function begin(){ sfx.click(); bgmStart('play'); startGame({...selSolo}); }

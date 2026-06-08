@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -82,7 +82,7 @@
     box-shadow:inset 3px 3px 0 #3a3a5c;padding:11px;font-size:9px;line-height:1.5;width:100%;}
   label.f{display:block;color:var(--gold);font-size:8px;line-height:1.8;margin:16px 0 8px;}
   /* theme thumbnails + segmented selectors (sama seperti Solo) — 5 dalam satu baris */
-  .themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px;}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;}
   .theme-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;cursor:pointer;
     background:#1c1c2e;border:3px solid var(--black);color:var(--white);
     box-shadow:inset -2px -2px 0 #12121f,inset 2px 2px 0 #3a3a5c;transition:transform .07s;}
@@ -199,6 +199,14 @@ const THEMES = {
     {clue:"Sayuran rebus disiram saus kacang", answer:"GADOGADO", difficulty:3},
     {clue:"Sup daging berkuah hitam dari kluwek, khas Jawa Timur", answer:"RAWON", difficulty:4},
     {clue:"Nasi yang digoreng dengan bumbu", answer:"NASIGORENG", difficulty:4},
+    {clue:"Makanan pokok dari beras yang ditanak", answer:"NASI", difficulty:1},
+    {clue:"Makanan dari tepung berbentuk panjang, sering direbus", answer:"MIE", difficulty:1},
+    {clue:"Nasi dimasak dengan banyak air hingga lembek", answer:"BUBUR", difficulty:2},
+    {clue:"Makanan ringan renyah pendamping nasi", answer:"KERUPUK", difficulty:2},
+    {clue:"Daging dimasak kuah kecap manis berbumbu", answer:"SEMUR", difficulty:3},
+    {clue:"Roti tebal jajanan malam, ada versi manis dan telur", answer:"MARTABAK", difficulty:3},
+    {clue:"Masakan nangka muda manis khas Yogyakarta", answer:"GUDEG", difficulty:3},
+    {clue:"Hidangan Betawi: lontong, tahu, bihun, saus kacang", answer:"KETOPRAK", difficulty:4},
   ],
   "Tokoh": [
     {clue:"Presiden pertama Republik Indonesia", answer:"SOEKARNO", difficulty:2},
@@ -213,6 +221,12 @@ const THEMES = {
     {clue:"Bapak Pendidikan Nasional, pendiri Taman Siswa", answer:"DEWANTARA", difficulty:4},
     {clue:"Pahlawan Makassar, 'Ayam Jantan dari Timur'", answer:"HASANUDDIN", difficulty:4},
     {clue:"Sastrawan penulis Tetralogi Buru", answer:"PRAMOEDYA", difficulty:5},
+    {clue:"Presiden ke-7, mantan Wali Kota Solo", answer:"JOKOWI", difficulty:2},
+    {clue:"Pencipta lagu kebangsaan Indonesia Raya", answer:"SUPRATMAN", difficulty:3},
+    {clue:"Tokoh Betawi yang namanya jadi jalan utama Jakarta", answer:"THAMRIN", difficulty:3},
+    {clue:"Tokoh pembakar semangat arek Surabaya 10 November", answer:"BUNGTOMO", difficulty:4},
+    {clue:"Diplomat ulung dijuluki 'The Grand Old Man'", answer:"AGUSSALIM", difficulty:4},
+    {clue:"Tokoh kemerdekaan penulis buku 'Madilog'", answer:"TANMALAKA", difficulty:5},
   ],
   "Daerah": [
     {clue:"Pulau Dewata, tujuan wisata terkenal", answer:"BALI", difficulty:1},
@@ -227,6 +241,13 @@ const THEMES = {
     {clue:"Pulau berbentuk huruf K, ada kota Makassar", answer:"SULAWESI", difficulty:3},
     {clue:"Kota pelajar, masih memiliki Keraton dan Sultan", answer:"YOGYAKARTA", difficulty:4},
     {clue:"Pulau besar lokasi ibu kota baru Nusantara", answer:"KALIMANTAN", difficulty:4},
+    {clue:"Kota terbesar di Sumatera Utara", answer:"MEDAN", difficulty:2},
+    {clue:"Ibu kota Provinsi Jawa Tengah", answer:"SEMARANG", difficulty:3},
+    {clue:"Pulau di timur Bali, ada Gunung Rinjani", answer:"LOMBOK", difficulty:3},
+    {clue:"Pulau terbesar di Indonesia bagian barat", answer:"SUMATERA", difficulty:3},
+    {clue:"Provinsi kepulauan rempah-rempah di timur Indonesia", answer:"MALUKU", difficulty:3},
+    {clue:"Candi Buddha terbesar di dunia, di Magelang", answer:"BOROBUDUR", difficulty:4},
+    {clue:"Surga bawah laut di Papua Barat", answer:"RAJAAMPAT", difficulty:5},
   ],
   "Pengetahuan": [
     {clue:"Satuan terkecil makhluk hidup", answer:"SEL", difficulty:1},
@@ -241,18 +262,43 @@ const THEMES = {
     {clue:"Planet terdekat dengan matahari", answer:"MERKURIUS", difficulty:3},
     {clue:"Ilmu yang mempelajari makhluk hidup", answer:"BIOLOGI", difficulty:3},
     {clue:"Proses tumbuhan membuat makanan dengan cahaya", answer:"FOTOSINTESIS", difficulty:5},
+    {clue:"Senyawa H2O yang kita minum sehari-hari", answer:"AIR", difficulty:1},
+    {clue:"Satelit alami yang mengelilingi bumi", answer:"BULAN", difficulty:1},
+    {clue:"Organ tubuh yang memompa darah", answer:"JANTUNG", difficulty:2},
+    {clue:"Bagian terkecil penyusun suatu unsur", answer:"ATOM", difficulty:2},
+    {clue:"Benda yang dapat menarik logam besi", answer:"MAGNET", difficulty:2},
+    {clue:"Kemampuan untuk melakukan usaha atau kerja", answer:"ENERGI", difficulty:3},
+    {clue:"Zat untuk membentuk kekebalan terhadap penyakit", answer:"VAKSIN", difficulty:3},
+    {clue:"Kumpulan miliaran bintang, contohnya Bima Sakti", answer:"GALAKSI", difficulty:4},
+    {clue:"Hubungan timbal balik makhluk hidup dan lingkungannya", answer:"EKOSISTEM", difficulty:4},
+  ],
+  "Hewan": [
+    {clue:"Hewan ternak penghasil susu dan daging", answer:"SAPI", difficulty:1},
+    {clue:"Unggas jantan yang berkokok di pagi hari", answer:"AYAM", difficulty:1},
+    {clue:"Hewan peliharaan berbulu yang mengeong", answer:"KUCING", difficulty:2},
+    {clue:"Hewan melata panjang tanpa kaki", answer:"ULAR", difficulty:2},
+    {clue:"Hewan berkaki empat yang biasa ditunggangi", answer:"KUDA", difficulty:2},
+    {clue:"Hewan ternak bertanduk yang mengembik", answer:"KAMBING", difficulty:2},
+    {clue:"Mamalia darat terbesar, berbelalai panjang", answer:"GAJAH", difficulty:2},
+    {clue:"Kucing besar belang, satwa khas Sumatera", answer:"HARIMAU", difficulty:3},
+    {clue:"Mamalia bercula yang dilindungi di Ujung Kulon", answer:"BADAK", difficulty:3},
+    {clue:"Burung pemangsa yang menginspirasi lambang Garuda", answer:"ELANG", difficulty:3},
+    {clue:"Mamalia laut terbesar di dunia", answer:"PAUS", difficulty:3},
+    {clue:"Kera besar berbulu merah dari Kalimantan", answer:"ORANGUTAN", difficulty:4},
+    {clue:"Kerbau kerdil endemik Pulau Sulawesi", answer:"ANOA", difficulty:4},
+    {clue:"Burung surga berbulu indah khas Papua", answer:"CENDERAWASIH", difficulty:5},
   ],
 };
 const THEME_META = {
-  'Makanan':{icon:'🍜'}, 'Tokoh':{icon:'🦸'}, 'Daerah':{icon:'🗺️'}, 'Pengetahuan':{icon:'🔬'}, 'Acak':{icon:'🎲'},
+  'Makanan':{icon:'🍜'}, 'Tokoh':{icon:'🦸'}, 'Daerah':{icon:'🗺️'}, 'Pengetahuan':{icon:'🔬'}, 'Hewan':{icon:'🐾'}, 'Acak':{icon:'🎲'},
 };
-const THEME_KEYS = ['Makanan','Tokoh','Daerah','Pengetahuan','Acak'];   // Acak = campur semua tema
+const THEME_KEYS = ['Makanan','Tokoh','Daerah','Pengetahuan','Hewan','Acak'];   // Acak = campur semua tema
 
 const CFG = {
   base:100, maxSpeedBonus:100,         // timer is per-tournament (T.timerMs)
   diffMult:{1:1.0,2:1.15,3:1.3,4:1.45,5:1.6},
 };
-const PREP_SECONDS=3;                   // "Bersiap" pause before each question / turn switch
+const PREP_SECONDS=5;                   // "Bersiap" pause before each question / turn switch
 const REVEAL_FRAC={1:0.6,2:0.5,3:0.4,4:0.3,5:0.2};
 // Tingkat kesulitan: rentang level soal + penyesuaian huruf terbuka & skor (sama seperti Solo)
 const DIFF = {
@@ -411,7 +457,7 @@ function showSetup(){
     ${cupSeg('count',[[3,'3'],[5,'5'],[10,'10']])}
     <button class="btn" style="margin-top:20px" onclick="startTournament()">Buat bagan →</button>
     <div class="hint">Tiap tim butuh nama &amp; minimal 1 anggota. Saat gilirannya, anggota yang disebut menjawab di keyboard (bergantian).</div>
-    <div style="text-align:center;margin-top:14px"><a href="index.html" style="color:var(--gold);font-size:8px;line-height:1.8;text-decoration:none">↩ GAME ZONE</a></div>
+    <div style="text-align:center;margin-top:14px"><a href="index.html" style="color:var(--gold);font-size:8px;line-height:1.8;text-decoration:none">↩ MENU UTAMA</a></div>
   `;
   renderTeamEditors();
 }
@@ -684,14 +730,25 @@ function awardAndAdvance(correct,points,timedOut){
   setTimeout(()=>{ card.classList.remove('shake'); M.turn++; nextTurn(); }, correct?900:1400);
 }
 function submitAnswer(){
-  if(!M.cur||M.cur.locked) return; const c=M.cur; c.locked=true; cancelAnimationFrame(timerRAF);
-  const remain=Math.max(0,T.timerMs-(performance.now()-c.startMs));
+  if(!M.cur||M.cur.locked) return; const c=M.cur;
   const correct=currentGuess()===c.q.answer;
   if(correct){
+    c.locked=true; cancelAnimationFrame(timerRAF);
+    const remain=Math.max(0,T.timerMs-(performance.now()-c.startMs));
     const bonus=Math.round(CFG.maxSpeedBonus*(remain/T.timerMs));
     const pts=Math.round((CFG.base+bonus)*(CFG.diffMult[c.q.difficulty]||1)*((DIFF[T.diff]||DIFF.sedang).mult));
     sfx.correct(); awardAndAdvance(true,pts,false);
-  }else{ sfx.wrong(); awardAndAdvance(false,0,false); }
+  }else{
+    // Wrong: keep the turn alive — give feedback and let the player edit & retry
+    // until the timer runs out. Only a timeout (or a correct answer) advances.
+    sfx.wrong();
+    // clear the player's own letters (revealed/hinted letters stay) so they can retype at once
+    for(let i=0;i<c.q.answer.length;i++){ if(!c.mask[i]) c.typed[i]=''; }
+    renderBoxes();
+    const toast=document.getElementById('toast');
+    if(toast){ toast.textContent='Kurang tepat — coba lagi!'; toast.className='toast bad'; }
+    card.classList.add('shake'); setTimeout(()=>card.classList.remove('shake'),300);
+  }
 }
 function timeoutMiss(){
   if(!M.cur||M.cur.locked) return; M.cur.locked=true; cancelAnimationFrame(timerRAF);

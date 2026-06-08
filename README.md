@@ -40,8 +40,19 @@ That's it — share the `*.vercel.app` URL and anyone can play.
 
 To update later, just run `npx vercel --prod` again after editing the files.
 
+## Content & features
+- **6 theme tiles**: Makanan, Tokoh, Daerah, Pengetahuan, Hewan (🐾), and Acak
+  (mix). ~90 clue/answer pairs per game file, levelled 1–5.
+- **Coin economy** (shared via `localStorage` `kk_coins`): earn coins by playing
+  Solo (correct answers + best streak), hit the hub `?` block for +50, and spend
+  20 🪙 on the **💡 Petunjuk** hint to reveal a letter mid-question.
+- **High scores**: Solo tracks a personal record per theme + difficulty
+  (`kk_rekor`); the start screen shows it and the end screen flags "REKOR BARU!".
+
 ## Notes
 - `vercel.json` keeps direct `.html` links (no redirects) and sets light
   security/cache headers.
 - The game is responsive (phones → desktop). Audio starts after the first tap
   (browser autoplay policy); music/SFX toggles + volume live in Settings ⚙️.
+- The `THEMES` word bank is duplicated (kept byte-identical) in
+  `solo-arcade.html` and `cup-mode.html` so each page stays self-contained.
